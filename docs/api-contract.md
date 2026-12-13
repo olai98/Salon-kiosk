@@ -34,3 +34,26 @@ Use stable codes: `SALON_NOT_FOUND`, `SALON_CLOSED`, `SUBSCRIPTION_INACTIVE`, `D
 - `invite_salon_member(salon_id,email,role,name)` — company_admin or salon_owner only; roles staff/salon_owner; one open invite per email; token returned once, hash stored, 7-day expiry. Email sending is the provider's job later.
 - `salon_analytics(salon_id)` — company_admin/salon_owner: visits, waiting_now, no_shows/no_show_rate, cancelled, avg_wait_minutes, revenue_kr, loyalty_opt_ins, by_barber[].
 - Client mirrors in core.js: `salonOpenState`, `computeAnalytics`, `MockAdapter.onboard/invite/revokeMember/ticket/analytics`, `pollTicket` (backoff, stops on terminal status), `ticketStatus` (position/ahead/wait).
+
+## Competitor-grade (migration 202612130003)
+- Slots/appointments: `get_available_slots(slug,date,service_id,barber_id)`,
+  `book_appointment(...)` (advisory lock + slot re-verify, no double-booking,
+  separate optional loyalty consent, deposit intent if policy enabled),
+  `staff_check_in_appointment(id)` converts to queue preserving named barber,
+  `staff_cancel_appointment(id)`, `staff_day_calendar(salon_id,date)`.
+- CRM: `salon_customers(salon_id,query)`, `update_customer_note(id,notes)`;
+  CSV export client-side with formula-injection guard.
+- Gift cards: `create_gift_card` (code returned once, hash stored),
+  `redeem_gift_card(code,amount_ore)`. Wallet pass is preview/mock only.
+- Reviews: `staff_finish_chair` creates a review request for EVERY completed
+  customer (equal ask, no gating); `submit_review(token,rating,comment)`.
+- Shifts: `set_barber_shift(barber_id,weekday,start,end)` (null start = day off);
+  slots = opening hours ∩ shift − existing appointments.
+- TV: `get_tv_display(slug)` returns codes/services/barbers only — no names/phones.
+- `staff_call_next`: named-for-this-barber first, then first-available; never steals.
+- Deposits: `deposit_intents` + payment adapter (Vipps/Stripe) fail-closed
+  without a server endpoint; secret keys never in client. No real charging yet.
+- Errors: SLOT_UNAVAILABLE, APPOINTMENT_NOT_FOUND, APPOINTMENT_NOT_BOOKED,
+  CUSTOMER_NOT_FOUND, GIFTCARD_NOT_FOUND, AMOUNT_INVALID, REVIEW_NOT_FOUND,
+  REVIEW_ALREADY_SUBMITTED, RATING_INVALID, SHIFT_INVALID, DAY_INVALID,
+  PAYMENT_NOT_CONFIGURED.

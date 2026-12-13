@@ -1,6 +1,6 @@
-import{MockAdapter,MockStorageAdapter,esc,cleanText,qrSvg,validateImage}from'./core.js';
+import{MockAdapter,MockStorageAdapter,esc,cleanText,qrSvg,validateImage,normalizeHours,walletPassPreview}from'./core.js';
 const $=id=>document.getElementById(id);
-const els={};['list','salonCount','stats','preview','newSalon','name','slug','city','primary','bg','font','radius','subscription','services','barbers','logoFile','logoPrev','heroFile','heroPrev','save','msg','link','qr','audit','timezone','openTime','closeTime','satTime'].forEach(id=>els[id]=$(id));
+const els={};['list','salonCount','stats','preview','newSalon','name','slug','city','primary','bg','font','radius','subscription','services','barbers','logoFile','logoPrev','heroFile','heroPrev','save','msg','link','qr','audit','timezone','hoursGrid','crmSearch','crmList','crmCount','crmExport','giftList','giftCount','giftAmount','giftRecipient','giftCreate','giftMsg','depEnabled','depAmount','depProvider','depCancel','depNoShow','linkGoogle','linkInsta','shiftBarber','shiftDay','shiftStart','shiftEnd','shiftOff','shiftSave','shiftMsg','shiftList','revStats','revList','tvLink'].forEach(id=>els[id]=$(id));
 const store=new MockStorageAdapter(localStorage);const db=new MockAdapter(localStorage);let cur=db.db.salons[0];
 const ERR={SLUG_INVALID:'Slug må være små bokstaver/tall med bindestrek (3–50 tegn).',SLUG_TAKEN:'Slug er allerede i bruk av en annen salong.',NAME_REQUIRED:'Salongen må ha et navn.',SERVICES_REQUIRED:'Legg til minst én tjeneste.',BARBERS_REQUIRED:'Legg til minst én frisør.',SUBSCRIPTION_INVALID:'Ugyldig abonnementsstatus.'};
 function fill(){els.name.value=cur.name;els.slug.value=cur.slug;els.city.value=cur.city||'';
@@ -8,8 +8,7 @@ function fill(){els.name.value=cur.name;els.slug.value=cur.slug;els.city.value=c
  els.bg.value=/^#[0-9a-f]{6}$/i.test(cur.bg||'')?cur.bg:'#111827';
  els.font.value=cur.font;els.radius.value=cur.radius;els.subscription.value=cur.subscription;
  els.timezone.value=cur.timezone||'Europe/Oslo';
- els.openTime.value=cur.hours?.mon?.[0]||'09:00';els.closeTime.value=cur.hours?.mon?.[1]||'18:00';
- els.satTime.value=cur.hours?.sat?cur.hours.sat.join('-'):'stengt';
+ const DAYN={mon:'Mandag',tue:'Tirsdag',wed:'Onsdag',thu:'Torsdag',fri:'Fredag',sat:'Lørdag',sun:'Søndag'};const hh=normalizeHours(cur.hours);els.hoursGrid.innerHTML=['mon','tue','wed','thu','fri','sat','sun'].map(d=>`<div class="hours-day"><b>${DAYN[d]}</b><input type="time" id="h-${d}-open" value="${hh[d]?.[0]||''}" aria-label="${DAYN[d]} åpner"><input type="time" id="h-${d}-close" value="${hh[d]?.[1]||''}" aria-label="${DAYN[d]} stenger"></div>`).join('');const dp=cur.depositPolicy||{};els.depEnabled.checked=!!dp.enabled;els.depAmount.value=dp.amountKr??100;els.depProvider.value=dp.provider||'vipps';els.depCancel.value=dp.cancelHours??4;els.depNoShow.value=dp.noShowFeeKr??0;els.linkGoogle.value=cur.links?.google||'';els.linkInsta.value=cur.links?.instagram||'';els.tvLink.textContent='../customer/tv.html?salon='+cur.slug;
  els.services.value=cur.services.map(s=>`${s.name}|${s.minutes}|${s.price}`).join('\n');
  els.barbers.value=cur.barbers.map(b=>b.name).join('\n');
  els.link.textContent=`/s/${cur.slug}`;
@@ -26,12 +25,15 @@ function render(){const active=db.db.salons.filter(s=>s.subscription==='active')
 els.newSalon.onclick=()=>{cur={id:'s'+Date.now(),slug:'ny-salong-'+Date.now()%10000,name:'Ny salong',city:'',primary:'#c9a227',bg:'#111827',font:'Inter',radius:18,loyaltyAfter:3,subscription:'trialing',services:[{id:'cut',name:'Hårklipp',minutes:30,price:450}],barbers:[{id:'b1',name:'Frisør 1',status:'free'}]};els.msg.textContent='';fill();};
 els.save.onclick=()=>{try{
   const svc=els.services.value.split('\n').map(l=>l.trim()).filter(Boolean).slice(0,50).map((l,i)=>{const[n,m,p]=l.split('|');return{id:cur.services[i]?.id||'svc'+i,name:cleanText(n,80),minutes:Math.min(240,Math.max(5,+m||30)),price:Math.max(0,+p||0)};}).filter(s=>s.name);
-  const bar=els.barbers.value.split('\n').map(l=>l.trim()).filter(Boolean).slice(0,30).map((n,i)=>({id:cur.barbers[i]?.id||'b'+i,name:cleanText(n,80),status:cur.barbers[i]?.status||'free',current:cur.barbers[i]?.current||null,currentEntryId:cur.barbers[i]?.currentEntryId||null,busyUntil:cur.barbers[i]?.busyUntil||null}));
+  const bar=els.barbers.value.split('\n').map(l=>l.trim()).filter(Boolean).slice(0,30).map((n,i)=>({id:cur.barbers[i]?.id||'b'+i,name:cleanText(n,80),status:cur.barbers[i]?.status||'free',current:cur.barbers[i]?.current||null,currentEntryId:cur.barbers[i]?.currentEntryId||null,busyUntil:cur.barbers[i]?.busyUntil||null,shifts:cur.barbers[i]?.shifts||{}}));
   cur=db.adminSave('company_admin',{...cur,name:cleanText(els.name.value),slug:els.slug.value.trim().toLowerCase(),city:cleanText(els.city.value),primary:els.primary.value,bg:els.bg.value,font:els.font.value,radius:Math.min(32,Math.max(0,+els.radius.value||0)),subscription:els.subscription.value,timezone:els.timezone.value,
-   hours:(()=>{const h={};['mon','tue','wed','thu','fri'].forEach(d=>h[d]=[els.openTime.value||'09:00',els.closeTime.value||'18:00']);
-    const sat=/^(\d{2}:\d{2})-(\d{2}:\d{2})$/.exec(els.satTime.value.trim());h.sat=sat?[sat[1],sat[2]]:null;h.sun=cur.hours?.sun||null;return h;})(),
+   hours:(()=>{const h={};for(const d of['mon','tue','wed','thu','fri','sat','sun']){
+     const o=document.getElementById('h-'+d+'-open'),c=document.getElementById('h-'+d+'-close');
+     h[d]=(o&&c&&o.value&&c.value)?[o.value,c.value]:(o||c?null:(cur.hours?.[d]||null));}return h;})(),
+   depositPolicy:{enabled:els.depEnabled.checked,amountKr:Math.max(0,+els.depAmount.value||0),provider:els.depProvider.value,cancelHours:Math.max(0,+els.depCancel.value||0),noShowFeeKr:Math.max(0,+els.depNoShow.value||0)},
+   links:{google:els.linkGoogle.value.trim(),instagram:els.linkInsta.value.trim()},
    services:svc,barbers:bar});
-  render();els.msg.textContent='Lagret ✓';els.msg.className='msg-ok';}
+  cur=db.db.salons.find(x=>x.id===cur.id)||cur;render();els.msg.textContent='Lagret ✓';els.msg.className='msg-ok';}
  catch(e){els.msg.textContent=ERR[e.message]||e.message;els.msg.className='err';}};
 async function handleImg(kind,input,prev){const f=input.files[0];if(!f)return;
  const head=new Uint8Array(await f.slice(0,16).arrayBuffer());
@@ -61,7 +63,7 @@ function renderWizard(){const box=$('wzBody'),steps=$('wzSteps');if(!box)return;
    wz.step++;$('wzMsg').textContent='';renderWizard();}
   catch(e){$('wzMsg').textContent=ERR[e.message]||e.message;}};
  if(create)create.onclick=()=>{try{wz.open=$('wzOpen').value||'09:00';wz.close=$('wzClose').value||'18:00';
-   const hours={};['mon','tue','wed','thu','fri'].forEach(d=>hours[d]=[wz.open,wz.close]);hours.sat=['10:00','16:00'];hours.sun=null;
+   const hours={};['mon','tue','wed','thu','fri'].forEach(d=>hours[d]=[wz.open,wz.close]);hours.sat=['10:00','16:00'];hours.sun=['10:00','16:00'];
    const r=db.onboard('company_admin',{name:wz.name,city:wz.city,barbers:wz.barbers.split('\n').map(x=>x.trim()).filter(Boolean),hours});
    cur=r.salon;wz.step=3;render();renderWizard();
    const labels={services:'Tjenester lagt til',barbers:'Frisører lagt til',hours:'Åpningstider satt',team:'Inviter teamet',qr:'QR-lenke klar: /s/'+cur.slug,subscription:'Prøveperiode aktiv'};
@@ -87,3 +89,44 @@ $('inviteBtn').onclick=()=>{try{const m=db.invite('company_admin',cur.id,{name:$
  $('invName').value='';$('invEmail').value='';$('invMsg').textContent='Invitasjon klar til '+m.email+' ✓ (demo: ingen e-post sendt)';$('invMsg').className='msg-ok';renderTeam();}
  catch(e){$('invMsg').textContent={EMAIL_INVALID:'Skriv en gyldig e-post.',MEMBER_EXISTS:'Personen er allerede invitert.',ROLE_INVALID:'Ugyldig rolle.'}[e.message]||e.message;$('invMsg').className='err';}};
 renderWizard();renderAnalytics();renderTeam();
+
+// ---------- Competitor-grade: CRM, gift cards, shifts, reviews ----------
+function renderExtra(){if(!cur||!els.crmList)return;
+ const crm=db.crm(cur.id,els.crmSearch.value||'');
+ els.crmCount.textContent=crm.length+' kunder';
+ els.crmList.innerHTML=crm.length?crm.slice(0,30).map(c=>`<div class="crm-row"><span class="avatar" aria-hidden="true">${esc((c.name||'?').charAt(0).toUpperCase())}</span><div class="grow"><b>${esc(c.name)}</b><div class="sub">${esc(c.phone||'')} · ${c.visits} besøk · ${c.noShows} ikke møtt${c.preferredBarber?' · foretrekker '+esc(c.preferredBarber):''}${c.loyalty?' · ★ '+c.stamps+' stempler':''}${c.notes?'<br>📝 '+esc(c.notes):''}</div></div></div>`).join('')
+  :'<div class="empty"><b>Ingen treff</b>Prøv et annet søk.</div>';
+ const gifts=db.db.giftCards.filter(g=>g.salonId===cur.id);
+ els.giftCount.textContent=gifts.length+' kort';
+ els.giftList.innerHTML=gifts.length?gifts.map(g=>`<div class="crm-row"><div class="grow"><b dir="ltr">${esc(g.code)}</b><div class="sub">Saldo ${g.balanceKr} / ${g.amountKr} kr${g.recipient?' · til '+esc(g.recipient):''} · ${esc(g.status)}</div></div>${g.balanceKr>0?`<button type="button" class="btn btn2 btn-sm" data-redeem="${esc(g.code)}">Bruk 100 kr</button>`:''}</div>`).join('')
+  :'<div class="empty"><b>Ingen gavekort ennå</b>Lag det første under.</div>';
+ document.querySelectorAll('[data-redeem]').forEach(b=>b.onclick=()=>{try{db.redeemGiftCard('company_admin',b.dataset.redeem,100);}catch(e){els.giftMsg.textContent=e.message;}renderExtra();});
+ const sb=els.shiftBarber.value;
+ els.shiftBarber.innerHTML=cur.barbers.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');
+ if(cur.barbers.some(b=>b.id===sb))els.shiftBarber.value=sb;
+ const DAYN={mon:'Man',tue:'Tir',wed:'Ons',thu:'Tor',fri:'Fre',sat:'Lør',sun:'Søn'};
+ els.shiftList.innerHTML=cur.barbers.map(b=>`<div class="audit-row"><b>${esc(b.name)}</b> · ${['mon','tue','wed','thu','fri','sat','sun'].map(d=>DAYN[d]+' '+((b.shifts&&d in b.shifts)?(b.shifts[d]?b.shifts[d].join('–'):'fri'):'salongtid')).join(' · ')}</div>`).join('');
+ const rs=db.reviewStats(cur.id);
+ els.revStats.textContent=rs.submitted+' svar · snitt '+(rs.avg??'—');
+ els.revList.innerHTML=rs.reviews.length?rs.reviews.slice(0,10).map(r=>`<div class="audit-row">${r.status==='submitted'?'★'.repeat(r.rating)+' ':'⏳ '}${esc(r.name)} · ${esc(r.code)}${r.comment?' · '+esc(r.comment):''}</div>`).join('')
+  :'<p class="muted">Ingen vurderingsforespørsler ennå — de lages automatisk og likt for alle etter fullført klipp.</p>';}
+const _render2=render;render=function(){_render2();renderExtra();};
+els.crmSearch.oninput=()=>renderExtra();
+els.crmExport.onclick=()=>{const csv=db.exportCustomersCsv(cur.id);
+ if(typeof Blob!=='undefined'&&typeof URL!=='undefined'&&URL.createObjectURL){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download=cur.slug+'-kunder.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+ els.msg.textContent='CSV eksportert ✓';els.msg.className='msg-ok';};
+els.giftCreate.onclick=()=>{try{const g=db.createGiftCard('company_admin',cur.id,
+  {amountKr:+els.giftAmount.value,recipient:els.giftRecipient.value});
+  const pass=walletPassPreview(cur,{kind:'giftcard',code:g.code,balanceKr:g.balanceKr});
+  els.giftMsg.textContent='Gavekort '+g.code+' · '+g.balanceKr+' kr · Wallet-klar (demo)';els.giftMsg.className='msg-ok';
+  els.giftRecipient.value='';renderExtra();}
+ catch(e){els.giftMsg.textContent=e.message==='AMOUNT_INVALID'?'Beløp må være 50–10000 kr.':e.message;els.giftMsg.className='err';}};
+els.shiftSave.onclick=()=>{try{db.setShift('company_admin',cur.id,els.shiftBarber.value,els.shiftDay.value,
+  els.shiftOff.checked?null:[els.shiftStart.value,els.shiftEnd.value]);
+  cur=db.db.salons.find(x=>x.id===cur.id)||cur;
+  els.shiftMsg.textContent='Vakt lagret ✓';els.shiftMsg.className='msg-ok';renderExtra();}
+ catch(e){els.shiftMsg.textContent=e.message==='SHIFT_INVALID'?'Ugyldig vakt — til må være etter fra.':e.message;els.shiftMsg.className='err';}};
+if(typeof addEventListener==='function')addEventListener('storage',()=>{db.load();cur=db.db.salons.find(x=>x.id===cur.id)||db.db.salons[0];render();});
+renderExtra();

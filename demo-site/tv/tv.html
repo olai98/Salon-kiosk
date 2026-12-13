@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="nb" dir="ltr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0b0e14">
+<title>Salon Kiosk — Venterom</title><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="../demo.css"></head>
+<body><div class="demo-banner" role="note"><strong>DEMO MODE</strong> — TV — venterom. Mock data only, stored in this browser (localStorage). No backend, no SMS, no real bookings. <a href="../index.html">← All demo views</a></div><main class="tv-wrap">
+<header class="topbar">
+ <div class="brand"><div class="logo" aria-hidden="true">✂</div>
+ <div><b id="tvSalon">Salon Kiosk</b><span>Venterom · nå betjenes</span></div></div>
+ <span class="pill"><span class="dot" aria-hidden="true"></span><span id="tvWait"></span></span>
+</header>
+<div class="tv-grid">
+ <section class="hero"><div class="eyebrow">Nå betjenes</div><div id="tvNow" aria-live="polite"></div></section>
+ <section class="card"><h2>Neste i køen</h2><div id="tvNext" aria-live="polite"></div>
+ <p class="muted" id="tvFoot"></p></section>
+</div>
+</main>
+<script type="module" src="tv.js"></script></body></html>

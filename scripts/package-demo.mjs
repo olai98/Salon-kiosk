@@ -13,6 +13,7 @@ const zipPath = join(dist, 'salon-kiosk-demo-site.zip');
 const APPS = [
   { id: 'customer', icon: '✂️', title: 'Customer — QR check-in', desc: 'Kunden skanner QR, velger tjeneste og frisør, og får kønummer. Norsk / English / العربية.' },
   { id: 'staff', icon: '🪑', title: 'Staff — kø og stoler', desc: 'Personalet styrer stoler, kaller inn neste kunde og ser hvem som venter på en bestemt frisør.' },
+  { id: 'tv', icon: '📺', title: 'TV — venterom', desc: 'Storskjerm til venterommet: nå betjenes, neste i køen og ventetid. Ingen telefonnumre.', src: 'customer', page: 'tv.html' },
   { id: 'admin', icon: '🛡️', title: 'Admin — AgderTK AS', desc: 'Selskapets panel for å opprette og tilpasse salonger: farger, tjenester, frisører og QR-lenke.' },
 ];
 
@@ -26,19 +27,20 @@ const banner = (label) =>
   `<a href="../index.html">← All demo views</a></div>`;
 
 for (const app of APPS) {
-  const src = join(root, 'apps', app.id, 'www');
+  const src = join(root, 'apps', app.src || app.id, 'www');
   const dst = join(out, app.id);
   mkdirSync(dst, { recursive: true });
-  for (const f of ['index.html', 'app.css', 'app.js', 'core.js']) {
+  for (const f of (app.page ? [app.page, 'tv.js', 'app.css', 'core.js'] : ['index.html', 'app.css', 'app.js', 'core.js'])) {
     if (!existsSync(join(src, f))) throw new Error(`missing ${app.id}/www/${f}`);
     cpSync(join(src, f), join(dst, f));
   }
   // Inject explicit demo banner + shared banner stylesheet into the copy only.
-  let html = readFileSync(join(dst, 'index.html'), 'utf8');
+  const pageFile = app.page || 'index.html';
+  let html = readFileSync(join(dst, pageFile), 'utf8');
   html = html.replace('</head>', '<link rel="stylesheet" href="../demo.css"></head>');
   html = html.replace(/<body>/, `<body>${banner(app.title)}`);
   if (!html.includes('DEMO MODE')) throw new Error(`banner injection failed for ${app.id}`);
-  writeFileSync(join(dst, 'index.html'), html);
+  writeFileSync(join(dst, pageFile), html);
 }
 
 writeFileSync(join(out, 'demo.css'),
@@ -48,7 +50,7 @@ writeFileSync(join(out, 'demo.css'),
 `);
 
 const cards = APPS.map(a =>
-  `<a class="card demo-card" href="${a.id}/index.html"><div class="icon" aria-hidden="true">${a.icon}</div><h2>${a.title}</h2><p class="muted">${a.desc}</p>` +
+  `<a class="card demo-card" href="${a.id}/${a.page || 'index.html'}"><div class="icon" aria-hidden="true">${a.icon}</div><h2>${a.title}</h2><p class="muted">${a.desc}</p>` +
   `<span class="btn btn-block">Open ${a.id} demo</span></a>`).join('\n');
 
 writeFileSync(join(out, 'index.html'),
@@ -68,7 +70,7 @@ writeFileSync(join(out, 'index.html'),
 </header>
 <section class="hero">
  <div class="eyebrow">AgderTK AS · Salon Kiosk</div>
- <h1>Tre flater, <em>én kø</em></h1>
+ <h1>Fire flater, <em>én kø</em></h1>
  <p class="lead">Book as a customer, then see the queue in Staff. Customise salons in Admin. All three share one mock state in this browser.</p>
 </section>
 <div class="grid mt">
@@ -90,7 +92,7 @@ bookings. Do not enter real customer data.
 - \`index.html\` — navigation index (start here)
 - \`customer/\` — QR check-in UI (Norsk / English / العربية)
 - \`staff/\` — staff queue / chairs UI
-- \`admin/\` — company admin UI (salon customisation)
+- \`admin/\` — company admin UI (salon customisation)\n- \`tv/\` — waiting-room TV display (no phone numbers)
 - \`demo.css\` — demo-mode banner styles
 
 Each app folder contains \`index.html\`, \`app.css\`, \`app.js\`, \`core.js\`

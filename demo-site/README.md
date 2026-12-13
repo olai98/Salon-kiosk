@@ -10,6 +10,7 @@ bookings. Do not enter real customer data.
 - `customer/` — QR check-in UI (Norsk / English / العربية)
 - `staff/` — staff queue / chairs UI
 - `admin/` — company admin UI (salon customisation)
+- `tv/` — waiting-room TV display (no phone numbers)
 - `demo.css` — demo-mode banner styles
 
 Each app folder contains `index.html`, `app.css`, `app.js`, `core.js`

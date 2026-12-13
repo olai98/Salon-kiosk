@@ -54,6 +54,56 @@
    <button type="button" class="btn btn-block" id="inviteBtn">Send invitasjon</button>
    <p class="err" id="invMsg" role="alert"></p>
   </section>
+  <section class="card">
+   <div class="section-head"><h2>Kunder (CRM)</h2><span class="pill" id="crmCount"></span></div>
+   <input id="crmSearch" type="search" placeholder="Søk navn eller telefon" autocomplete="off">
+   <div id="crmList"></div>
+   <button type="button" class="btn btn2 btn-block" id="crmExport">Eksporter CSV</button>
+  </section>
+  <section class="card">
+   <div class="section-head"><h2>Gavekort</h2><span class="pill" id="giftCount"></span></div>
+   <div id="giftList"></div>
+   <div class="form-grid">
+    <div><label class="flabel" for="giftAmount">Beløp (kr)</label><input id="giftAmount" type="number" min="50" max="10000" value="500"></div>
+    <div><label class="flabel" for="giftRecipient">Til (navn)</label><input id="giftRecipient" autocomplete="off"></div>
+   </div>
+   <button type="button" class="btn btn-block" id="giftCreate">Lag gavekort</button>
+   <p class="err" id="giftMsg" role="alert"></p>
+  </section>
+  <section class="card">
+   <h2>Depositum og ikke-møtt</h2>
+   <p class="muted">Vipps/Stripe kobles server-side senere — ingen nøkler i appen. Demo belaster ingenting.</p>
+   <div class="box"><label class="check"><input type="checkbox" id="depEnabled"><span>Krev depositum ved timebestilling</span></label></div>
+   <div class="form-grid">
+    <div><label class="flabel" for="depAmount">Depositum (kr)</label><input id="depAmount" type="number" min="0" value="100"></div>
+    <div><label class="flabel" for="depProvider">Betaling</label><select id="depProvider"><option value="vipps">Vipps</option><option value="stripe">Stripe</option></select></div>
+    <div><label class="flabel" for="depCancel">Gratis avbestilling (timer før)</label><input id="depCancel" type="number" min="0" value="4"></div>
+    <div><label class="flabel" for="depNoShow">Gebyr ikke møtt (kr)</label><input id="depNoShow" type="number" min="0" value="0"></div>
+   </div>
+   <h2 class="mt">Bestillingslenker</h2>
+   <label class="flabel" for="linkGoogle">Google-profil (bestilling + vurderinger)</label><input id="linkGoogle" type="url" dir="ltr" placeholder="www.…">
+   <label class="flabel" for="linkInsta">Instagram</label><input id="linkInsta" type="url" dir="ltr" placeholder="www.…">
+   <p class="muted">Lim inn lenkene i Google-/Instagram-profilen. Vurderingsforespørsel sendes likt til alle etter fullført klipp.</p>
+  </section>
+  <section class="card">
+   <h2>Vakter</h2>
+   <p class="muted">Vakten styrer hvilke timer kunden kan bestille hos frisøren.</p>
+   <div class="form-grid">
+    <div><label class="flabel" for="shiftBarber">Frisør</label><select id="shiftBarber"></select></div>
+    <div><label class="flabel" for="shiftDay">Ukedag</label><select id="shiftDay"><option value="mon">Mandag</option><option value="tue">Tirsdag</option><option value="wed">Onsdag</option><option value="thu">Torsdag</option><option value="fri">Fredag</option><option value="sat">Lørdag</option><option value="sun">Søndag</option></select></div>
+    <div><label class="flabel" for="shiftStart">Fra</label><input id="shiftStart" type="time" value="09:00"></div>
+    <div><label class="flabel" for="shiftEnd">Til</label><input id="shiftEnd" type="time" value="18:00"></div>
+   </div>
+   <div class="box"><label class="check"><input type="checkbox" id="shiftOff"><span>Fridag</span></label></div>
+   <button type="button" class="btn btn-block" id="shiftSave">Lagre vakt</button>
+   <p class="err" id="shiftMsg" role="alert"></p>
+   <div id="shiftList"></div>
+  </section>
+  <section class="card">
+   <div class="section-head"><h2>Vurderinger</h2><span class="pill" id="revStats"></span></div>
+   <div id="revList"></div>
+   <p class="muted">TV-skjerm til venterommet: <code id="tvLink"></code></p>
+  </section>
   <section class="card"><h2>Audit log</h2><div id="audit"></div></section>
  </div>
  <section class="card">
@@ -71,10 +121,9 @@
   </div>
   <div class="form-grid">
    <div><label class="flabel" for="timezone">Tidssone</label><select id="timezone"><option>Europe/Oslo</option><option>Europe/Stockholm</option><option>Europe/Copenhagen</option><option>UTC</option></select></div>
-   <div><label class="flabel" for="openTime">Åpner (man–fre)</label><input id="openTime" type="time" value="09:00"></div>
-   <div><label class="flabel" for="closeTime">Stenger (man–fre)</label><input id="closeTime" type="time" value="18:00"></div>
-   <div><label class="flabel" for="satTime">Lørdag</label><input id="satTime" placeholder="10:00-16:00 eller stengt" dir="ltr"></div>
+   
   </div>
+  <div class="label">Åpningstider per ukedag (tom = stengt)</div><div class="hours-grid" id="hoursGrid"></div>
   <label class="flabel" for="services">Tjenester (navn|minutter|pris per linje)</label><textarea id="services" rows="4"></textarea>
   <label class="flabel" for="barbers">Frisører (ett navn per linje)</label><textarea id="barbers" rows="4"></textarea>
   <label class="flabel" for="logoFile">Logo (PNG/JPG/WebP, maks 2 MB)</label><input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp"><img id="logoPrev" alt="Logo" class="logo-prev" hidden>

@@ -9,24 +9,25 @@ export const validSlug=s=>/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s||'')&&(s.length>=3&&
 export const cleanText=(s,max=120)=>String(s||'').trim().slice(0,max);
 export function validateJoin(x){const e=[];if(!cleanText(x.name,60))e.push('NAME_REQUIRED');if(!validPhone(x.phone))e.push('PHONE_INVALID');if(!x.serviceId)e.push('SERVICE_REQUIRED');if(x.terms!==true)e.push('TERMS_REQUIRED');return e;} // loyalty never required
 export class RateLimiter{constructor(limit=5,windowMs=60000){this.limit=limit;this.windowMs=windowMs;this.hits=new Map();}allow(key,now=Date.now()){const a=(this.hits.get(key)||[]).filter(t=>now-t<this.windowMs);if(a.length>=this.limit){this.hits.set(key,a);return false;}a.push(now);this.hits.set(key,a);return true;}}
-export const seed=()=>({salons:[{id:'s1',slug:'elite-frisor',name:'Elite Frisør',city:'Kristiansand',primary:'#c9a227',bg:'#111827',font:'Inter',radius:18,loyaltyAfter:3,subscription:'active',timezone:'Europe/Oslo',hours:{mon:['09:00','18:00'],tue:['09:00','18:00'],wed:['09:00','18:00'],thu:['09:00','20:00'],fri:['09:00','18:00'],sat:['10:00','16:00'],sun:['10:00','16:00']},services:[{id:'cut',name:'Hårklipp',minutes:30,price:450},{id:'beard',name:'Skjegg',minutes:20,price:300},{id:'both',name:'Klipp + skjegg',minutes:45,price:650}],barbers:[{id:'omar',name:'Omar',status:'free'},{id:'adam',name:'Adam',status:'busy',busyUntil:Date.now()+12*60000,current:'Walk-in'},{id:'yusuf',name:'Yusuf',status:'free'}]}],queue:[{id:'q1',salonId:'s1',code:'A-06',name:'Lars',serviceId:'cut',barberId:null,status:'waiting',loyalty:true,createdAt:Date.now()-600000},{id:'h1',salonId:'s1',code:'A-01',name:'Per',serviceId:'cut',barberId:'omar',assignedBarberId:'omar',status:'completed',loyalty:true,createdAt:Date.now()-5400000,startedAt:Date.now()-4800000,completedAt:Date.now()-3000000},
+export const todayKey=(plus=0)=>{const d=new Date(Date.now()+plus*86400000);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+export const seed=()=>({salons:[{id:'s1',slug:'elite-frisor',name:'Elite Frisør',city:'Kristiansand',primary:'#c9a227',bg:'#111827',font:'Inter',radius:18,loyaltyAfter:3,subscription:'active',timezone:'Europe/Oslo',hours:{mon:['09:00','18:00'],tue:['09:00','18:00'],wed:['09:00','18:00'],thu:['09:00','20:00'],fri:['09:00','18:00'],sat:['10:00','16:00'],sun:['10:00','16:00']},services:[{id:'cut',name:'Hårklipp',minutes:30,price:450},{id:'beard',name:'Skjegg',minutes:20,price:300},{id:'both',name:'Klipp + skjegg',minutes:45,price:650}],depositPolicy:{enabled:false,amountKr:100,provider:'vipps',cancelHours:4,noShowFeeKr:0},links:{google:'',instagram:''},barbers:[{id:'omar',name:'Omar',status:'free',shifts:{mon:['09:00','18:00'],tue:['09:00','18:00'],wed:['09:00','18:00'],thu:['09:00','20:00'],fri:['09:00','18:00'],sat:['10:00','16:00'],sun:['10:00','16:00']}},{id:'adam',name:'Adam',status:'busy',busyUntil:Date.now()+12*60000,current:'Walk-in',shifts:{mon:['09:00','17:00'],tue:['09:00','17:00'],wed:null,thu:['09:00','20:00'],fri:['09:00','17:00'],sat:null,sun:null}},{id:'yusuf',name:'Yusuf',status:'free',shifts:{mon:['10:00','18:00'],tue:['10:00','18:00'],wed:['10:00','18:00'],thu:['10:00','20:00'],fri:['10:00','18:00'],sat:['10:00','16:00'],sun:['10:00','16:00']}}]}],queue:[{id:'q1',salonId:'s1',code:'A-06',name:'Lars',serviceId:'cut',barberId:null,status:'waiting',loyalty:true,createdAt:Date.now()-600000},{id:'h1',salonId:'s1',code:'A-01',name:'Per',serviceId:'cut',barberId:'omar',assignedBarberId:'omar',status:'completed',loyalty:true,createdAt:Date.now()-5400000,startedAt:Date.now()-4800000,completedAt:Date.now()-3000000},
 {id:'h2',salonId:'s1',code:'A-02',name:'Sara',serviceId:'both',barberId:null,assignedBarberId:'yusuf',status:'completed',loyalty:true,createdAt:Date.now()-4200000,startedAt:Date.now()-3600000,completedAt:Date.now()-900000},
 {id:'h3',salonId:'s1',code:'A-03',name:'Jonas',serviceId:'beard',barberId:'adam',status:'no_show',loyalty:false,createdAt:Date.now()-3600000,noShowAt:Date.now()-2400000},
 {id:'h4',salonId:'s1',code:'A-04',name:'Aisha',serviceId:'cut',barberId:null,assignedBarberId:'omar',status:'completed',loyalty:false,createdAt:Date.now()-2700000,startedAt:Date.now()-2100000,completedAt:Date.now()-300000},
-{id:'q2',salonId:'s1',code:'A-07',name:'Mina',serviceId:'both',barberId:'omar',status:'waiting',loyalty:false,createdAt:Date.now()-300000}],next:8,audit:[],consents:[],members:[{id:'m1',salonId:'s1',name:'Omar (eier)',email:'omar@elitefrisor.no',role:'salon_owner',status:'active'},{id:'m2',salonId:'s1',name:'Adam',email:'adam@elitefrisor.no',role:'staff',status:'active'}]});
+{id:'q2',salonId:'s1',code:'A-07',name:'Mina',serviceId:'both',barberId:'omar',status:'waiting',loyalty:false,createdAt:Date.now()-300000}],next:8,audit:[],consents:[],members:[{id:'m1',salonId:'s1',name:'Omar (eier)',email:'omar@elitefrisor.no',role:'salon_owner',status:'active'},{id:'m2',salonId:'s1',name:'Adam',email:'adam@elitefrisor.no',role:'staff',status:'active'}],appointments:[{id:'ap1',salonId:'s1',code:'T-01',name:'Kari Nordmann',phone:'+4791111111',serviceId:'cut',barberId:'omar',date:todayKey(),time:'11:00',status:'booked',loyalty:true,createdAt:Date.now()-86400000},{id:'ap2',salonId:'s1',code:'T-02',name:'Ali Hassan',phone:'+4792222222',serviceId:'both',barberId:null,date:todayKey(1),time:'10:30',status:'booked',loyalty:false,createdAt:Date.now()-43200000}],customers:[{id:'c1',salonId:'s1',name:'Per',phone:'+4793333333',notes:'Foretrekker Omar, kort på sidene',stamps:2,loyalty:true},{id:'c2',salonId:'s1',name:'Sara',phone:'+4794444444',notes:'',stamps:1,loyalty:true},{id:'c3',salonId:'s1',name:'Mina',phone:'+4795555555',notes:'Allergi mot parfyme',stamps:0,loyalty:false}],giftCards:[{id:'g1',salonId:'s1',code:'GC-DEMO-500',amountKr:500,balanceKr:500,buyer:'Demo',recipient:'',status:'active',createdAt:Date.now()}],reviews:[],nextAppt:3});
 export class MockAdapter{
  constructor(storage){this.storage=storage;this.key='agdertk.mock.v1';this.limiter=new RateLimiter(5,60000);this.load();}
- load(){try{this.db=JSON.parse(this.storage.getItem(this.key))||seed();}catch{this.db=seed();} if(!this.db.salons)this.db=seed();}
+ load(){try{this.db=JSON.parse(this.storage.getItem(this.key))||seed();}catch{this.db=seed();} if(!this.db.salons)this.db=seed();for(const k of['appointments','customers','giftCards','reviews','members','consents','audit'])if(!Array.isArray(this.db[k]))this.db[k]=[];if(!this.db.nextAppt)this.db.nextAppt=1;for(const s of this.db.salons){s.depositPolicy=s.depositPolicy||{enabled:false,amountKr:100,provider:'vipps',cancelHours:4,noShowFeeKr:0};s.links=s.links||{google:'',instagram:''};s.hours=normalizeHours(s.hours);for(const b of s.barbers||[])b.shifts=b.shifts||{};}}
  save(){try{this.storage.setItem(this.key,JSON.stringify(this.db));}catch{}}
  audit(actor,action,detail){this.db.audit.unshift({at:new Date().toISOString(),actor,action,detail});this.db.audit=this.db.audit.slice(0,500);}
  salon(slug){return this.db.salons.find(s=>s.slug===slug)||this.db.salons[0];}
  join(slug,input,actor='customer'){if(!this.limiter.allow('join:'+normalizePhone(input.phone)))throw Error('RATE_LIMITED');const errs=validateJoin(input);if(errs.length)throw Error(errs[0]);const s=this.db.salons.find(x=>x.slug===slug);if(!s)throw Error('SALON_NOT_FOUND');if(!s.services.some(x=>x.id===input.serviceId))throw Error('SERVICE_NOT_FOUND');if(input.barberId&&!s.barbers.some(x=>x.id===input.barberId))throw Error('BARBER_NOT_FOUND');if(s.subscription!=='active'&&s.subscription!=='trialing')throw Error('SUBSCRIPTION_INACTIVE');if(!salonOpenState(s).open)throw Error('SALON_CLOSED');const phone=normalizePhone(input.phone);if(this.db.queue.some(q=>q.salonId===s.id&&q.phone===phone&&['waiting','called'].includes(q.status)))throw Error('DUPLICATE_ACTIVE_BOOKING');const entry={id:'q'+Date.now(),salonId:s.id,code:'A-'+String(this.db.next++).padStart(2,'0'),name:cleanText(input.name,60),phone,serviceId:input.serviceId,barberId:input.barberId||null,status:'waiting',loyalty:input.loyalty===true,createdAt:Date.now()};this.db.queue.push(entry);this.db.consents.push({entryId:entry.id,type:'queue_terms',at:new Date().toISOString(),locale:input.locale||'nb'});if(entry.loyalty)this.db.consents.push({entryId:entry.id,type:'loyalty_marketing',at:new Date().toISOString(),locale:input.locale||'nb',maxPerMonth:4,stopFromFirst:true});this.audit(actor,'queue.join',entry.code);this.save();return entry;}
  operate(role,action,payload={}){if(!can(role,'queue:operate:own')&&!can(role,'queue:operate:any'))throw Error('FORBIDDEN');const s=this.db.salons[0];const q=this.db.queue;
   if(action==='walkin'){const phone=payload.phone?normalizePhone(payload.phone):null;if(phone&&!validPhone(phone))throw Error('PHONE_INVALID');if(phone&&q.some(x=>x.salonId===s.id&&x.phone===phone&&['waiting','called','in_service'].includes(x.status)))throw Error('DUPLICATE_ACTIVE_BOOKING');if(payload.serviceId&&!s.services.some(x=>x.id===payload.serviceId))throw Error('SERVICE_NOT_FOUND');if(payload.barberId&&!s.barbers.some(x=>x.id===payload.barberId))throw Error('BARBER_NOT_FOUND');if(!s.services.length)throw Error('SERVICE_NOT_FOUND');const e={id:'q'+Date.now(),salonId:s.id,code:'A-'+String(this.db.next++).padStart(2,'0'),name:cleanText(payload.name||'Walk-in',60),phone,serviceId:payload.serviceId||s.services[0].id,barberId:payload.barberId||null,status:'waiting',loyalty:false,createdAt:Date.now()};q.push(e);this.audit(role,'queue.walkin',e.code);this.save();return e;}
-  if(action==='callnext'||action==='call_next'){const b=s.barbers.find(x=>x.id===payload.barberId);if(!b)throw Error('BARBER_NOT_FOUND');if(b.status!=='free')throw Error('BARBER_NOT_FREE');if(q.some(x=>x.assignedBarberId===b.id&&x.status==='called'))throw Error('ENTRY_ALREADY_CALLED');const e=q.filter(x=>x.status==='waiting'&&(!x.barberId||x.barberId===b.id)).sort((a,c)=>a.createdAt-c.createdAt)[0];if(!e)throw Error('NO_ELIGIBLE_CUSTOMER');e.status='called';e.assignedBarberId=b.id;e.calledAt=Date.now();this.audit(role,'queue.call_next',e.code+'->'+b.name);this.save();return e;}
+  if(action==='callnext'||action==='call_next'){const b=s.barbers.find(x=>x.id===payload.barberId);if(!b)throw Error('BARBER_NOT_FOUND');if(b.status!=='free')throw Error('BARBER_NOT_FREE');if(q.some(x=>x.assignedBarberId===b.id&&x.status==='called'))throw Error('ENTRY_ALREADY_CALLED');const e=q.filter(x=>x.status==='waiting'&&(!x.barberId||x.barberId===b.id)).sort((a,c)=>((c.barberId===b.id)-(a.barberId===b.id))||a.createdAt-c.createdAt)[0];if(!e)throw Error('NO_ELIGIBLE_CUSTOMER');e.status='called';e.assignedBarberId=b.id;e.calledAt=Date.now();this.audit(role,'queue.call_next',e.code+'->'+b.name);this.save();return e;}
   if(action==='status'){const b=s.barbers.find(x=>x.id===payload.barberId);if(!b)throw Error('BARBER_NOT_FOUND');if(!['free','break'].includes(payload.status))throw Error('STATUS_INVALID');if(b.status==='busy')throw Error('BARBER_BUSY');b.status=payload.status;b.current=null;b.currentEntryId=null;b.busyUntil=null;this.audit(role,'barber.status',payload.barberId+':'+payload.status);}
-  if(action==='start'){const b=s.barbers.find(x=>x.id===payload.barberId);if(!b)throw Error('BARBER_NOT_FOUND');if(b.status!=='free')throw Error('BARBER_NOT_FREE');const e=q.find(x=>x.status==='waiting'&&(!x.barberId||x.barberId===b.id));if(!e)throw Error('NO_ELIGIBLE_CUSTOMER');e.status='in_service';e.startedAt=Date.now();e.assignedBarberId=b.id;b.status='busy';b.current=e.name;b.currentEntryId=e.id;const svc=s.services.find(x=>x.id===e.serviceId);b.busyUntil=Date.now()+(svc?.minutes||30)*60000;this.audit(role,'queue.start',e.code+'->'+b.name);}
-  if(action==='finish'){const b=s.barbers.find(x=>x.id===payload.barberId);if(!b)throw Error('BARBER_NOT_FOUND');if(b.status!=='busy'||!b.currentEntryId)throw Error('BARBER_NOT_BUSY');const e=q.find(x=>x.id===b.currentEntryId);if(e){e.status='completed';e.completedAt=Date.now();}b.status='free';b.current=null;b.currentEntryId=null;b.busyUntil=null;this.audit(role,'queue.finish',b.name);}
+  if(action==='start'){const b=s.barbers.find(x=>x.id===payload.barberId);if(!b)throw Error('BARBER_NOT_FOUND');if(b.status!=='free')throw Error('BARBER_NOT_FREE');const e=q.filter(x=>x.status==='waiting'&&(!x.barberId||x.barberId===b.id)).sort((a,c)=>((c.barberId===b.id)-(a.barberId===b.id))||a.createdAt-c.createdAt)[0];if(!e)throw Error('NO_ELIGIBLE_CUSTOMER');e.status='in_service';e.startedAt=Date.now();e.assignedBarberId=b.id;b.status='busy';b.current=e.name;b.currentEntryId=e.id;const svc=s.services.find(x=>x.id===e.serviceId);b.busyUntil=Date.now()+(svc?.minutes||30)*60000;this.audit(role,'queue.start',e.code+'->'+b.name);}
+  if(action==='finish'){const b=s.barbers.find(x=>x.id===payload.barberId);if(!b)throw Error('BARBER_NOT_FOUND');if(b.status!=='busy'||!b.currentEntryId)throw Error('BARBER_NOT_BUSY');const e=q.find(x=>x.id===b.currentEntryId);if(e){e.status='completed';e.completedAt=Date.now();this._afterComplete(s,e);}b.status='free';b.current=null;b.currentEntryId=null;b.busyUntil=null;this.audit(role,'queue.finish',b.name);}
   if(action==='noshow'){const e=q.find(x=>x.id===payload.entryId);if(!e)throw Error('ENTRY_NOT_FOUND');if(['waiting','called'].includes(e.status)){e.status='no_show';e.noShowAt=Date.now();}this.audit(role,'queue.noshow',e?.code||'');}
   if(action==='cancel'){const e=q.find(x=>x.id===payload.entryId);if(!e)throw Error('ENTRY_NOT_FOUND');if(['waiting','called'].includes(e.status)){e.status='cancelled';e.cancelledAt=Date.now();}this.audit(role,'queue.cancel',e?.code||'');}
   this.save();return this.db;}
@@ -55,6 +56,91 @@ export class MockAdapter{
  revokeMember(role,memberId){if(!can(role,'salon:edit:any')&&role!=='salon_owner')throw Error('FORBIDDEN');
   const m=(this.db.members||[]).find(x=>x.id===memberId);if(!m)throw Error('MEMBER_NOT_FOUND');
   m.status='revoked';this.audit(role,'member.revoke',m.email);this.save();return m;}
+
+ _salonById(id){return this.db.salons.find(x=>x.id===id)||this.db.salons[0];}
+ _customerUpsert(salonId,name,phone,loyalty){const ph=phone?normalizePhone(phone):null;
+  let c=this.db.customers.find(x=>x.salonId===salonId&&ph&&x.phone===ph);
+  if(!c){c={id:'c'+Date.now()+Math.floor(Math.random()*999),salonId,name:cleanText(name,60),phone:ph,notes:'',stamps:0,loyalty:!!loyalty};this.db.customers.push(c);}
+  if(name)c.name=cleanText(name,60);if(loyalty)c.loyalty=true;return c;}
+ _afterComplete(s,e){ // every completed customer gets the same review ask (no gating)
+  if(!this.db.reviews.some(r=>r.entryId===e.id))
+   this.db.reviews.unshift({id:'r'+Date.now(),salonId:s.id,entryId:e.id,code:e.code,name:e.name,phone:e.phone||null,
+    token:'rev-'+e.id+'-'+Math.random().toString(36).slice(2,10),status:'pending',rating:null,comment:'',createdAt:Date.now()});
+  if(e.loyalty&&e.phone){const c=this._customerUpsert(s.id,e.name,e.phone,true);c.stamps=(c.stamps||0)+1;}}
+ slots(slug,date,serviceId,barberId){this.load();const s=this.db.salons.find(x=>x.slug===slug);if(!s)throw Error('SALON_NOT_FOUND');
+  return availableSlots(s,this.db,{date,serviceId,barberId});}
+ bookAppointment(slug,input={}){if(!this.limiter.allow('appt:'+normalizePhone(input.phone)))throw Error('RATE_LIMITED');
+  const errs=validateJoin(input);if(errs.length)throw Error(errs[0]);
+  const s=this.db.salons.find(x=>x.slug===slug);if(!s)throw Error('SALON_NOT_FOUND');
+  if(s.subscription!=='active'&&s.subscription!=='trialing')throw Error('SUBSCRIPTION_INACTIVE');
+  const svc=s.services.find(x=>x.id===input.serviceId);if(!svc)throw Error('SERVICE_NOT_FOUND');
+  if(input.barberId&&!s.barbers.some(b=>b.id===input.barberId))throw Error('BARBER_NOT_FOUND');
+  const slot=availableSlots(s,this.db,{date:input.date,serviceId:input.serviceId,barberId:input.barberId||null})
+    .find(x=>x.time===input.time&&x.available);
+  if(!slot)throw Error('SLOT_UNAVAILABLE');
+  const phone=normalizePhone(input.phone);
+  if(this.db.appointments.some(a=>a.salonId===s.id&&a.phone===phone&&a.date===input.date&&a.status==='booked'))
+   throw Error('DUPLICATE_ACTIVE_BOOKING');
+  const barberId=input.barberId||slot.barberId;
+  let deposit=null;
+  if(s.depositPolicy?.enabled){const pay=createPaymentAdapter({provider:s.depositPolicy.provider,mode:'demo'});
+   deposit=pay.authorizeDeposit({amountKr:s.depositPolicy.amountKr,reference:'appt-'+Date.now()});}
+  const appt={id:'ap'+Date.now(),salonId:s.id,code:'T-'+String(this.db.nextAppt++).padStart(2,'0'),
+   name:cleanText(input.name,60),phone,serviceId:input.serviceId,barberId,date:input.date,time:input.time,
+   status:'booked',loyalty:input.loyalty===true,deposit,createdAt:Date.now()};
+  this.db.appointments.push(appt);this._customerUpsert(s.id,appt.name,phone,appt.loyalty);
+  this.db.consents.push({entryId:appt.id,type:'queue_terms',at:new Date().toISOString(),locale:input.locale||'nb'});
+  if(appt.loyalty)this.db.consents.push({entryId:appt.id,type:'loyalty_marketing',at:new Date().toISOString(),locale:input.locale||'nb',maxPerMonth:4,stopFromFirst:true});
+  this.audit('customer','appointment.book',appt.code+' '+appt.date+' '+appt.time);this.save();return appt;}
+ checkInAppointment(role,apptId){if(!can(role,'queue:operate:own')&&!can(role,'queue:operate:any'))throw Error('FORBIDDEN');
+  const a=this.db.appointments.find(x=>x.id===apptId);if(!a)throw Error('APPOINTMENT_NOT_FOUND');
+  if(a.status!=='booked')throw Error('APPOINTMENT_NOT_BOOKED');
+  const s=this._salonById(a.salonId);
+  if(a.phone&&this.db.queue.some(q=>q.salonId===s.id&&q.phone===a.phone&&['waiting','called','in_service'].includes(q.status)))
+   throw Error('DUPLICATE_ACTIVE_BOOKING');
+  const e={id:'q'+Date.now(),salonId:s.id,code:'A-'+String(this.db.next++).padStart(2,'0'),name:a.name,phone:a.phone,
+   serviceId:a.serviceId,barberId:a.barberId||null,status:'waiting',loyalty:!!a.loyalty,appointmentId:a.id,createdAt:Date.now()};
+  this.db.queue.push(e);a.status='checked_in';a.queueEntryId=e.id;
+  this.audit(role,'appointment.checkin',a.code+'->'+e.code);this.save();return e;}
+ cancelAppointment(role,apptId){const a=this.db.appointments.find(x=>x.id===apptId);if(!a)throw Error('APPOINTMENT_NOT_FOUND');
+  if(a.status==='booked'){a.status='cancelled';a.cancelledAt=Date.now();}
+  this.audit(role||'customer','appointment.cancel',a.code);this.save();return a;}
+ appointmentsForDay(salonId,date){this.load();return this.db.appointments
+  .filter(a=>a.salonId===salonId&&a.date===date&&a.status!=='cancelled')
+  .sort((a,b)=>a.time.localeCompare(b.time));}
+ crm(salonId,query=''){this.load();return crmList(this.db,salonId,query);}
+ updateCustomerNote(role,customerId,notes){if(!can(role,'queue:operate:own')&&!can(role,'queue:operate:any'))throw Error('FORBIDDEN');
+  const c=this.db.customers.find(x=>x.id===customerId);if(!c)throw Error('CUSTOMER_NOT_FOUND');
+  c.notes=cleanText(notes,500);this.audit(role,'crm.note',c.name);this.save();return c;}
+ exportCustomersCsv(salonId){this.load();return customersCsv(this.db,salonId);}
+ createGiftCard(role,salonId,input={}){if(!can(role,'queue:operate:own')&&!can(role,'queue:operate:any'))throw Error('FORBIDDEN');
+  const amount=Math.round(+input.amountKr||0);if(amount<50||amount>10000)throw Error('AMOUNT_INVALID');
+  const code='GC-'+Math.random().toString(36).slice(2,6).toUpperCase()+'-'+amount;
+  const g={id:'g'+Date.now(),salonId,code,amountKr:amount,balanceKr:amount,buyer:cleanText(input.buyer||'',60),
+   recipient:cleanText(input.recipient||'',60),status:'active',createdAt:Date.now()};
+  this.db.giftCards.unshift(g);this.audit(role,'giftcard.create',code);this.save();return g;}
+ giftCard(code){this.load();const g=this.db.giftCards.find(x=>x.code===String(code||'').trim().toUpperCase());
+  if(!g)throw Error('GIFTCARD_NOT_FOUND');return g;}
+ redeemGiftCard(role,code,amountKr){if(!can(role,'queue:operate:own')&&!can(role,'queue:operate:any'))throw Error('FORBIDDEN');
+  const g=this.giftCard(code);const amt=Math.round(+amountKr||0);
+  if(amt<=0||amt>g.balanceKr)throw Error('AMOUNT_INVALID');
+  g.balanceKr-=amt;if(g.balanceKr===0)g.status='redeemed';
+  this.audit(role,'giftcard.redeem',g.code+' -'+amt);this.save();return g;}
+ submitReview(token,rating,comment=''){const r=this.db.reviews.find(x=>x.token===token);
+  if(!r)throw Error('REVIEW_NOT_FOUND');if(r.status==='submitted')throw Error('REVIEW_ALREADY_SUBMITTED');
+  const n=Math.round(+rating);if(n<1||n>5)throw Error('RATING_INVALID');
+  r.rating=n;r.comment=cleanText(comment,500);r.status='submitted';r.submittedAt=Date.now();
+  this.audit('customer','review.submit',r.code+' '+n);this.save();return r;}
+ reviewStats(salonId){this.load();const rs=this.db.reviews.filter(r=>r.salonId===salonId);
+  const done=rs.filter(r=>r.status==='submitted');
+  return{asked:rs.length,submitted:done.length,avg:done.length?Math.round(done.reduce((a,r)=>a+r.rating,0)/done.length*10)/10:null,reviews:rs};}
+ setShift(role,salonId,barberId,day,range){if(!can(role,'salon:edit:any')&&role!=='salon_owner')throw Error('FORBIDDEN');
+  const s=this._salonById(salonId);const b=s.barbers.find(x=>x.id===barberId);if(!b)throw Error('BARBER_NOT_FOUND');
+  if(!DAY_KEYS.includes(day))throw Error('DAY_INVALID');
+  if(range!==null&&(!Array.isArray(range)||hhmm(range[0])===null||hhmm(range[1])===null||hhmm(range[1])<=hhmm(range[0])))
+   throw Error('SHIFT_INVALID');
+  b.shifts=b.shifts||{};b.shifts[day]=range;this.audit(role,'barber.shift',b.name+' '+day);this.save();return b;}
+ tv(salonId){this.load();return tvDisplay(this.db,salonId);}
  ticket(entryId){this.load();const e=this.db.queue.find(q=>q.id===entryId);if(!e)throw Error('ENTRY_NOT_FOUND');
   const s=this.db.salons.find(x=>x.id===e.salonId);return ticketStatus(s,this.db.queue,e);}
  analytics(salonId){this.load();return computeAnalytics(this.db,salonId);}
@@ -133,6 +219,112 @@ export function pollTicket(fetchStatus,{intervalMs=5000,onUpdate,onError,maxBack
   const stop=()=>{stopped=true;if(timer)clearTimeout(timer);};
   timer=setTimeout(tick,intervalMs);return{stop};}
 
+
+// ---------- Appointments merged with walk-in queue + shifts ----------
+// Slots derive from opening hours, per-barber shifts, service duration and
+// existing appointments. A named barber's slot is only that barber's; "any"
+// is available when at least one barber on shift is free for the whole service.
+export const minsToHHMM=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+export function salonLocalDate(salon,now=new Date()){const tz=validTimezone(salon?.timezone)?salon.timezone:'Europe/Oslo';
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+ const g=t=>parts.find(x=>x.type===t)?.value;return g('year')+'-'+g('month')+'-'+g('day');}
+export function dayKeyOf(dateStr){const d=new Date(dateStr+'T12:00:00Z');return DAY_KEYS[d.getUTCDay()];}
+export function barberShift(salon,barber,day){const sh=barber.shifts||{};
+ if(day in sh)return sh[day]; // explicit null = day off
+ return normalizeHours(salon.hours)[day];}
+export function availableSlots(salon,db,{date,serviceId,barberId=null,stepMinutes=15,now=new Date()}={}){
+ const svc=salon.services.find(x=>x.id===serviceId);if(!svc||!/^\d{4}-\d{2}-\d{2}$/.test(date||''))return[];
+ const day=dayKeyOf(date),hours=normalizeHours(salon.hours)[day];if(!hours)return[];
+ const open=hhmm(hours[0]);let close=hhmm(hours[1]);if(close<=open)close+=1440; // overnight
+ const today=salonLocalDate(salon,now),nowMins=salonLocalNow(salon,now).minutes;
+ if(date<today)return[];
+ const appts=(db.appointments||[]).filter(a=>a.salonId===salon.id&&a.date===date&&['booked','checked_in'].includes(a.status));
+ const barbers=salon.barbers.filter(b=>!barberId||b.id===barberId);
+ const out=[];
+ for(let t=open;t+svc.minutes<=close;t+=stepMinutes){
+  if(date===today&&t<=nowMins)continue;
+  const free=barbers.filter(b=>{const sh=barberShift(salon,b,day);if(!sh)return false;
+   const a=hhmm(sh[0]);let z=hhmm(sh[1]);if(z<=a)z+=1440;
+   if(t<a||t+svc.minutes>z)return false;
+   return !appts.some(ap=>ap.barberId===b.id&&(()=>{const s0=hhmm(ap.time);
+     const d0=salon.services.find(x=>x.id===ap.serviceId)?.minutes||30;
+     return t<s0+d0&&s0<t+svc.minutes;})());});
+  out.push({time:minsToHHMM(t%1440),available:free.length>0,barberId:free[0]?.id||null,
+   barberName:free[0]?.name||null});}
+ return out;}
+
+// ---------- CRM ----------
+export function crmList(db,salonId,query=''){const salon=db.salons.find(s=>s.id===salonId)||db.salons[0];
+ const byKey=new Map();
+ const ensure=(name,phone)=>{let key=phone||('name:'+String(name||'').toLowerCase());if(!phone){const hit=[...byKey.values()].find(r=>r.name.toLowerCase()===String(name||'').toLowerCase());if(hit)key=hit.phone||key;}
+  if(!byKey.has(key))byKey.set(key,{id:null,salonId:salon.id,name:name||'',phone:phone||null,notes:'',
+   stamps:0,loyalty:false,visits:0,noShows:0,cancelled:0,lastVisit:null,preferredBarber:null,_barbers:{}});
+  return byKey.get(key);};
+ for(const c of db.customers||[])if(c.salonId===salon.id){
+  const r=ensure(c.name,c.phone);r.id=c.id;r.notes=c.notes||'';r.stamps=c.stamps||0;r.loyalty=!!c.loyalty;}
+ for(const q of db.queue||[])if(q.salonId===salon.id){
+  const r=ensure(q.name,q.phone);if(q.loyalty)r.loyalty=true;
+  if(q.status==='completed'){r.visits++;r.lastVisit=Math.max(r.lastVisit||0,q.completedAt||q.createdAt||0);
+   const b=q.assignedBarberId||q.barberId;if(b)r._barbers[b]=(r._barbers[b]||0)+1;}
+  if(q.status==='no_show')r.noShows++;if(q.status==='cancelled')r.cancelled++;}
+ for(const a of db.appointments||[])if(a.salonId===salon.id){const r=ensure(a.name,a.phone);
+  if(a.loyalty)r.loyalty=true;}
+ const q=String(query||'').trim().toLowerCase();
+ return[...byKey.values()].map(r=>{const top=Object.entries(r._barbers).sort((a,b)=>b[1]-a[1])[0];
+   r.preferredBarber=top?salon.barbers.find(b=>b.id===top[0])?.name||null:null;delete r._barbers;return r;})
+  .filter(r=>!q||r.name.toLowerCase().includes(q)||(r.phone||'').includes(q.replace(/\s/g,'')))
+  .sort((a,b)=>(b.lastVisit||0)-(a.lastVisit||0)||a.name.localeCompare(b.name));}
+const csvCell=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s; // formula-injection guard
+ return '"'+s.replace(/"/g,'""')+'"';};
+export function customersCsv(db,salonId){
+ const rows=[['name','phone','visits','no_shows','last_visit','preferred_barber','loyalty_stamps','notes']];
+ for(const r of crmList(db,salonId))rows.push([r.name,r.phone||'',r.visits,r.noShows,
+  r.lastVisit?new Date(r.lastVisit).toISOString().slice(0,10):'',r.preferredBarber||'',r.stamps,r.notes]);
+ return rows.map(r=>r.map(csvCell).join(',')).join('\n');}
+
+// ---------- TV waiting-room display (no phone numbers, no full names) ----------
+export function tvDisplay(db,salonId){const salon=db.salons.find(s=>s.id===salonId)||db.salons[0];
+ const svc=id=>salon.services.find(x=>x.id===id)?.name||'';
+ const barber=id=>salon.barbers.find(b=>b.id===id)?.name||'';
+ const q=(db.queue||[]).filter(x=>x.salonId===salon.id);
+ const nowServing=q.filter(x=>['called','in_service'].includes(x.status))
+  .map(x=>({code:x.code,service:svc(x.serviceId),barber:barber(x.assignedBarberId||x.barberId),status:x.status}));
+ const next=q.filter(x=>x.status==='waiting').sort((a,b)=>a.createdAt-b.createdAt)
+  .map(x=>({code:x.code,service:svc(x.serviceId),barber:x.barberId?barber(x.barberId):null}));
+ const w=waitEstimate(salon,db.queue);
+ return{salon:salon.name,nowServing,next,queueCount:next.length,waitMin:w.min,waitMax:w.max,
+  open:salonOpenState(salon).open};}
+
+// ---------- Gift card / loyalty Wallet-ready pass preview (mock) ----------
+export function walletPassPreview(salon,{kind='loyalty',code,stamps=0,balanceKr=null,name=''}={}){
+ const after=salon.loyaltyAfter||3;
+ return{provider:'wallet-ready-mock',platforms:['apple-wallet','google-wallet'],kind,
+  organization:salon.name,serial:code||('LOY-'+salon.slug),barcodePayload:code||salon.slug,
+  fields:kind==='giftcard'
+   ?[{label:'Saldo',value:(balanceKr??0)+' kr'},{label:'Kode',value:code||''}]
+   :[{label:'Stempler',value:Math.min(stamps,after)+' / '+after},
+     {label:'Belønning',value:'Klipp nr. '+(after+1)+' gratis'}],
+  holder:name||null,note:'Preview only — real pass signing needs Apple/Google developer accounts.'};}
+
+// ---------- Payments: deposit abstraction, fail-closed ----------
+// Real Vipps/Stripe charging must happen server-side. The client never holds
+// secret keys; without a configured server endpoint this refuses to charge.
+export function createPaymentAdapter(cfg={}){
+ const provider=cfg.provider||'vipps';
+ if(!['vipps','stripe'].includes(provider))throw Error('PAYMENT_PROVIDER_INVALID');
+ if(cfg.secretKey||cfg.apiKey)throw Error('SECRET_IN_CLIENT');
+ if(cfg.mode==='demo')return{provider,mock:true,
+  authorizeDeposit({amountKr,reference}){const amt=Math.round(+amountKr||0);
+   if(amt<=0)throw Error('AMOUNT_INVALID');
+   return{provider,status:'authorized_mock',amountKr:amt,reference:reference||null,
+    note:'Demo only — no money moved.'};}};
+ if(!cfg.serverEndpoint||!/^https:\/\//.test(cfg.serverEndpoint))throw Error('PAYMENT_NOT_CONFIGURED');
+ return{provider,mock:false,async authorizeDeposit({amountKr,reference},fetchFn){
+  const f=fetchFn||globalThis.fetch;if(!f)throw Error('PAYMENT_NOT_CONFIGURED');
+  const r=await f(cfg.serverEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({provider,amountKr:Math.round(+amountKr||0),reference})}).catch(()=>{throw Error('NETWORK_ERROR');});
+  if(!r.ok)throw Error('PAYMENT_FAILED');return r.json();}};}
+
 // ---------- Image upload validation (logo/hero) ----------
 // SVG is rejected: it can carry script. Magic bytes must match declared type.
 export const IMAGE_LIMITS={logo:{maxBytes:2*1024*1024,maxDim:1024},hero:{maxBytes:5*1024*1024,maxDim:2400}};
@@ -172,7 +364,7 @@ export function assertSupabaseConfig(cfg={}){const url=String(cfg.url||'').repla
  // A service-role key in a client would bypass RLS. JWT payload role check (no secret logged).
  try{const p=JSON.parse(atob(key.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));if(p.role&&p.role!=='anon')throw Error('SERVICE_KEY_IN_CLIENT');}catch(e){if(e.message==='SERVICE_KEY_IN_CLIENT')throw e;}
  return{url,anonKey:key};}
-const RPC_ERRORS=['SALON_NOT_FOUND','SALON_CLOSED','SUBSCRIPTION_INACTIVE','DUPLICATE_ACTIVE_BOOKING','TERMS_REQUIRED','ENTRY_NOT_WAITING','WRONG_BARBER','FORBIDDEN','RATE_LIMITED','NO_ELIGIBLE_CUSTOMER','ENTRY_ALREADY_CALLED','BARBER_NOT_FREE','BARBER_NOT_FOUND','SERVICE_NOT_FOUND','PHONE_INVALID','NAME_REQUIRED','EMAIL_INVALID','ROLE_INVALID','MEMBER_EXISTS','SLUG_TAKEN'];
+const RPC_ERRORS=['SALON_NOT_FOUND','SALON_CLOSED','SUBSCRIPTION_INACTIVE','DUPLICATE_ACTIVE_BOOKING','TERMS_REQUIRED','ENTRY_NOT_WAITING','WRONG_BARBER','FORBIDDEN','RATE_LIMITED','NO_ELIGIBLE_CUSTOMER','ENTRY_ALREADY_CALLED','BARBER_NOT_FREE','BARBER_NOT_FOUND','SERVICE_NOT_FOUND','PHONE_INVALID','NAME_REQUIRED','EMAIL_INVALID','ROLE_INVALID','MEMBER_EXISTS','SLUG_TAKEN','SLOT_UNAVAILABLE','APPOINTMENT_NOT_FOUND','APPOINTMENT_NOT_BOOKED','CUSTOMER_NOT_FOUND','GIFTCARD_NOT_FOUND','AMOUNT_INVALID','REVIEW_NOT_FOUND','REVIEW_ALREADY_SUBMITTED','RATING_INVALID','SHIFT_INVALID','DAY_INVALID','PAYMENT_NOT_CONFIGURED'];
 export class SupabaseAdapter{
  constructor(cfg,fetchFn){this.cfg=assertSupabaseConfig(cfg);this.fetch=fetchFn||globalThis.fetch;this.limiter=new RateLimiter(5,60000);this.accessToken=null;
   this.storage=new SupabaseStorageAdapter(this.cfg,this.fetch);}
@@ -215,6 +407,34 @@ export class SupabaseAdapter{
   const email=String(input.email||'').trim().toLowerCase();if(!validEmail(email))throw Error('EMAIL_INVALID');
   if(!['staff','salon_owner'].includes(input.role))throw Error('ROLE_INVALID');
   return this.rpc('invite_salon_member',{p_salon_id:salonId,p_email:email,p_role:input.role,p_name:cleanText(input.name||'',60)});}
+
+ slots(slug,date,serviceId,barberId){return this.rpc('get_available_slots',{p_slug:slug,p_date:date,p_service_id:serviceId,p_barber_id:barberId||null});}
+ async bookAppointment(slug,input={}){if(!this.limiter.allow('appt:'+normalizePhone(input.phone)))throw Error('RATE_LIMITED');
+  const errs=validateJoin(input);if(errs.length)throw Error(errs[0]);
+  return this.rpc('book_appointment',{p_slug:slug,p_service_id:input.serviceId,p_barber_id:input.barberId||null,
+   p_name:cleanText(input.name,60),p_phone:normalizePhone(input.phone),p_date:input.date,p_time:input.time,
+   p_terms_accepted:true,p_loyalty_opt_in:input.loyalty===true,p_locale:input.locale||'nb'});}
+ checkInAppointment(role,apptId){if(!this.accessToken)throw Error('FORBIDDEN');
+  return this.rpc('staff_check_in_appointment',{p_appointment_id:apptId});}
+ cancelAppointment(role,apptId){if(!this.accessToken)throw Error('FORBIDDEN');
+  return this.rpc('staff_cancel_appointment',{p_appointment_id:apptId});}
+ appointmentsForDay(salonId,date){if(!this.accessToken)throw Error('FORBIDDEN');
+  return this.rpc('staff_day_calendar',{p_salon_id:salonId,p_date:date});}
+ crm(salonId,query=''){if(!this.accessToken)throw Error('FORBIDDEN');
+  return this.rpc('salon_customers',{p_salon_id:salonId,p_query:query});}
+ updateCustomerNote(role,customerId,notes){if(!this.accessToken)throw Error('FORBIDDEN');
+  return this.rpc('update_customer_note',{p_customer_id:customerId,p_notes:cleanText(notes,500)});}
+ createGiftCard(role,salonId,input={}){if(!this.accessToken)throw Error('FORBIDDEN');
+  return this.rpc('create_gift_card',{p_salon_id:salonId,p_amount_ore:Math.round((+input.amountKr||0)*100),
+   p_buyer:cleanText(input.buyer||'',60),p_recipient:cleanText(input.recipient||'',60)});}
+ redeemGiftCard(role,code,amountKr){if(!this.accessToken)throw Error('FORBIDDEN');
+  return this.rpc('redeem_gift_card',{p_code:String(code||'').trim().toUpperCase(),p_amount_ore:Math.round((+amountKr||0)*100)});}
+ submitReview(token,rating,comment=''){const n=Math.round(+rating);if(n<1||n>5)throw Error('RATING_INVALID');
+  return this.rpc('submit_review',{p_token:token,p_rating:n,p_comment:cleanText(comment,500)});}
+ setShift(role,salonId,barberId,day,range){if(!this.accessToken)throw Error('FORBIDDEN');
+  return this.rpc('set_barber_shift',{p_barber_id:barberId,p_weekday:day,
+   p_start:range?range[0]:null,p_end:range?range[1]:null});}
+ tv(slug){return this.rpc('get_tv_display',{p_slug:slug});}
  uploadBranding(salonId,kind,file,headBytes,body,dims){if(!this.accessToken)throw Error('FORBIDDEN');
   return this.storage.uploadBranding(salonId,kind,file,headBytes,body,dims,this.accessToken);}}
 export function createAdapter(env={},storage,fetchFn){ // demo must be explicit; production fails closed

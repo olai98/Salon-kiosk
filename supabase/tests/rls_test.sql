@@ -68,7 +68,7 @@ do $$ begin
     raise exception 'ASSERT FAILED: second call_next should fail';
   exception when others then
     if sqlerrm not like '%ENTRY_ALREADY_CALLED%' then raise; end if; end;
-  begin perform public.staff_start_entry('60000000-0000-4000-8000-000000000002','40000000-0000-4000-8000-0000000000a1');
+  begin select public.staff_start_entry('60000000-0000-4000-8000-000000000002','40000000-0000-4000-8000-0000000000a1');
     raise exception 'ASSERT FAILED: called entry start by other barber should fail';
   exception when others then
     if sqlerrm not like '%WRONG_BARBER%' then raise; end if; end;
@@ -164,6 +164,74 @@ do $$ declare n int; begin
   if n<>1 then raise exception 'ASSERT FAILED: company admin cannot update subscription'; end if;
 end $$;
 reset role;
+
+
+-- 7) Competitor-grade: appointments, check-in, gift cards, shifts, TV, reviews.
+reset role;
+update public.salons set opening_hours='{}'::jsonb where id='20000000-0000-4000-8000-00000000000a';
+set local role anon;
+set local request.jwt.claim.sub='';
+set local request.jwt.claims='{"role":"anon"}';
+select pg_temp.assert(jsonb_array_length(public.get_available_slots(
+  'test-salon-a',(now()+interval '1 day')::date,
+  '30000000-0000-4000-8000-00000000000a','40000000-0000-4000-8000-0000000000a1'))>0,'slots available');
+select pg_temp.assert((public.book_appointment('test-salon-a',
+  '30000000-0000-4000-8000-00000000000a','40000000-0000-4000-8000-0000000000a1',
+  'Appt Kunde','+4792222222',(now()+interval '1 day')::date,'10:00'::time,true,false,'nb')->>'status')='booked',
+  'appointment booked');
+do $$ begin
+  begin perform public.book_appointment('test-salon-a',
+    '30000000-0000-4000-8000-00000000000a','40000000-0000-4000-8000-0000000000a1',
+    'Double','+4793333333',(now()+interval '1 day')::date,'10:00'::time,true,false,'nb');
+    raise exception 'ASSERT FAILED: double booking should fail';
+  exception when others then if sqlerrm not like '%SLOT_UNAVAILABLE%' then raise; end if; end;
+  begin perform count(*) from public.appointments;
+    raise exception 'ASSERT FAILED: anon appointments read should fail';
+  exception when insufficient_privilege then null; end;
+end $$;
+select pg_temp.assert((public.get_tv_display('test-salon-a')::text) not like '%4790000001%',
+  'TV display has no phone numbers');
+reset role;
+set local role authenticated;
+set local request.jwt.claim.sub='10000000-0000-4000-8000-000000000002';
+set local request.jwt.claims='{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated"}';
+select pg_temp.assert((public.staff_check_in_appointment(
+  (select id from public.appointments where code like 'T-%' limit 1))->>'status')='waiting',
+  'appointment check-in converts to queue');
+select pg_temp.assert(jsonb_array_length(public.staff_day_calendar(
+  '20000000-0000-4000-8000-00000000000a',(now()+interval '1 day')::date))>=1,'day calendar');
+select pg_temp.assert((public.salon_customers('20000000-0000-4000-8000-00000000000a','Appt')::text)
+  like '%Appt Kunde%','CRM search');
+do $$ declare v_code text; v_bal int; begin
+  v_code:=public.create_gift_card('20000000-0000-4000-8000-00000000000a',50000,'','Mottaker')->>'code';
+  v_bal:=(public.redeem_gift_card(v_code,10000)->>'balance_ore')::int;
+  if v_bal<>40000 then raise exception 'ASSERT FAILED: gift balance %',v_bal; end if;
+end $$;
+-- Named-barber priority: Omar calls A-01 (waiting for Omar), not a general entry.
+do $$ declare v jsonb; begin
+  v:=public.staff_call_next('40000000-0000-4000-8000-0000000000a1');
+  raise notice 'CALL_NEXT_RESULT %',v;
+  if (v->>'ticket_code')<>'A-01' then raise exception 'ASSERT FAILED: call_next prioritizes named-barber customer got %',v; end if;
+end $$;
+select public.staff_start_entry('60000000-0000-4000-8000-000000000001',
+  '40000000-0000-4000-8000-0000000000a1');
+select public.staff_finish_chair('40000000-0000-4000-8000-0000000000a1');
+reset role;
+select pg_temp.assert(exists(select 1 from public.review_requests
+  where queue_entry_id='60000000-0000-4000-8000-000000000001'),
+  'review request created on finish (equal ask)');
+-- Shift off blocks slots for that barber that weekday.
+set local role authenticated;
+set local request.jwt.claim.sub='10000000-0000-4000-8000-000000000004';
+set local request.jwt.claims='{"sub":"10000000-0000-4000-8000-000000000004","role":"authenticated"}';
+select public.set_barber_shift('40000000-0000-4000-8000-0000000000a1',
+  lower(to_char(now()+interval '1 day','dy')),null,null);
+reset role;
+select pg_temp.assert(not exists(
+  select 1 from jsonb_array_elements(public.get_available_slots('test-salon-a',
+    (now()+interval '1 day')::date,'30000000-0000-4000-8000-00000000000a',
+    '40000000-0000-4000-8000-0000000000a1')) x where (x->>'available')::boolean),
+  'shift off blocks all slots');
 
 select 'RLS/RPC TESTS PASSED' as result;
 rollback;

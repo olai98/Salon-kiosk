@@ -23,6 +23,8 @@
  </section>
  <section class="card">
   <h2 id="formTitle"></h2>
+  <div class="mode-toggle" id="modeToggle" role="group" aria-label="Nå eller bestill tid"></div>
+  <div id="apptBox" hidden><div class="label" id="lDate"></div><select id="apptDate"></select><div class="slots" id="slotGrid"></div><p class="muted" id="depositNote"></p></div>
   <div class="label" id="lService"></div>
   <div class="choices" id="serviceCards" role="group" aria-labelledby="lService"></div>
   <select id="service" class="sr-select" aria-hidden="true" tabindex="-1"></select>
@@ -41,6 +43,7 @@
  </section>
 </div>
 <section class="ticket" id="ticket" hidden></section>
+<section class="card mt"><h2 id="giftTitle"></h2><p class="muted" id="giftLead"></p><div class="row"><input id="giftCode" class="flex1" dir="ltr" autocomplete="off"><button type="button" class="btn btn2" id="giftCheck"></button></div><div id="giftResult"></div></section>
 <footer id="foot"></footer>
 </main>
 <script type="module" src="app.js"></script></body></html>
