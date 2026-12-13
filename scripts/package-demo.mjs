@@ -43,6 +43,11 @@ for (const app of APPS) {
   writeFileSync(join(dst, pageFile), html);
 }
 
+// Admin TV link (../tv/tv.html from admin/) must resolve inside the package.
+if (!existsSync(join(out, 'tv', 'tv.html'))) throw new Error('packaged demo missing tv/tv.html (admin TV link would 404)');
+if (!readFileSync(join(out, 'admin', 'app.js'), 'utf8').includes('../tv/tv.html'))
+  throw new Error('admin app.js does not link ../tv/tv.html for the demo layout');
+
 writeFileSync(join(out, 'demo.css'),
 `.demo-banner{background:linear-gradient(90deg,#3a2f0b,#57430e,#3a2f0b);color:#fde68a;border-bottom:1px solid #d4af37;padding:10px 16px;font:600 13.5px/1.5 system-ui,sans-serif;text-align:center;letter-spacing:.01em}
 .demo-banner strong{letter-spacing:.12em}

@@ -1,4 +1,4 @@
-import{MockAdapter,esc,waitEstimate,salonOpenState,pollTicket,walletPassPreview,todayKey,dayKeyOf}from'./core.js';
+import{MockAdapter,esc,waitEstimate,barberAvailability,chairCounts,salonOpenState,pollTicket,walletPassPreview,todayKey,dayKeyOf}from'./core.js';
 const $=id=>document.getElementById(id);
 const els={};['salonName','logoLetter','openText','eyebrow','title','lead','stats','status','waitLabel','waitValue','formTitle','lService','service','serviceCards','lBarber','barber','barberCards','detailsLabel','name','phone','terms','termsText','loyalty','loyaltyText','err','book','ticket','foot','modeToggle','apptBox','lDate','apptDate','slotGrid','depositNote','giftTitle','giftLead','giftCode','giftCheck','giftResult'].forEach(id=>els[id]=$(id));
 const db=new MockAdapter(localStorage);
@@ -24,20 +24,21 @@ function render(){const t=T[lang];document.documentElement.lang=lang;document.do
  const openDay=os.opensAt?(os.opensAt.day===os.day?t.today:os.opensAt.day===dayKeyOf(todayKey(1))?t.tomorrow:t.days[os.opensAt.day]):'';els.openText.textContent=(os.open?t.open+' · '+t.closes+' '+os.closesAt:t.closed+(os.opensAt?' · '+t.opens+' '+openDay+' '+os.opensAt.time:''))+(salon.city?' · '+salon.city:'');
  els.book.disabled=mode==='now'&&!os.open;els.book.textContent=mode==='appt'?t.bookAppt:(os.open?t.book:t.closed);els.modeToggle.innerHTML=`<button type="button" data-mode="now" class="${mode==='now'?'active':''}" aria-pressed="${mode==='now'}">${t.now}</button><button type="button" data-mode="appt" class="${mode==='appt'?'active':''}" aria-pressed="${mode==='appt'}">${t.appt}</button>`;bindCards(els.modeToggle,'mode',m=>{mode=m;selSlot=null;render();});els.apptBox.hidden=mode!=='appt';els.lDate.textContent=t.date+' · '+t.pickSlot;els.giftTitle.textContent=t.giftT;els.giftLead.textContent=t.giftL;els.giftCheck.textContent=t.giftBtn;els.giftCode.placeholder='GC-XXXX-500';if(mode==='appt'){const dates=Array.from({length:14},(_,i)=>todayKey(i));els.apptDate.innerHTML=dates.map(d=>`<option value="${d}">${d===todayKey()?t.today:d===todayKey(1)?t.tomorrow:t.days[dayKeyOf(d)]} ${d.slice(5)}</option>`).join('');if(dates.includes(selDate))els.apptDate.value=selDate;selDate=els.apptDate.value;const slots=db.slots(salon.slug,selDate,els.service.value||salon.services[0].id,els.barber.value||null);els.slotGrid.innerHTML=slots.length?slots.map(x=>`<button type="button" class="slot${selSlot===x.time?' sel':''}" data-slot="${x.time}" ${x.available?'':'disabled'}>${x.time}</button>`).join(''):`<p class="muted">${t.noSlots}</p>`;bindCards(els.slotGrid,'slot',v=>{selSlot=v;render();});const dp=salon.depositPolicy;els.depositNote.textContent=dp?.enabled?`${t.deposit}: ${dp.amountKr} kr (${dp.provider}) ${t.depositMock}`:'';}
  els.foot.textContent=salon.name+(salon.city?' · '+salon.city:'');
- const free=salon.barbers.filter(b=>b.status==='free').length,busy=salon.barbers.filter(b=>b.status==='busy').length;
- const waiting=db.db.queue.filter(q=>q.status==='waiting').length,w=waitEstimate(salon,db.db.queue);
+ const avail=barberAvailability(salon,db.db.queue);const counts=chairCounts(salon,db.db.queue);
+ const free=counts.free,busy=counts.busy;
+ const waiting=counts.waiting,w=waitEstimate(salon,db.db.queue);
  els.stats.innerHTML=`<div class="stat"><b class="green">${free}</b><span>${t.free}</span></div><div class="stat"><b>${busy}</b><span>${t.busyS}</span></div><div class="stat"><b>${waiting}</b><span>${t.queue}</span></div><div class="stat"><b class="goldv">${w.min}–${w.max}</b><span>${t.waitS} (${t.min})</span></div>`;
  els.status.textContent=`${free} ${t.free} · ${t.waitS} ${w.min}–${w.max} ${t.min}`;
  els.waitValue.textContent=`${w.min}–${w.max} ${t.min}`;
  const svc=els.service.value,bar=els.barber.value;
  els.service.innerHTML=salon.services.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} · ${s.minutes} min · ${s.price} kr</option>`).join('');
- els.barber.innerHTML=`<option value="">${t.any}</option>`+salon.barbers.map(b=>`<option value="${esc(b.id)}">${esc(b.name)} · ${esc(b.status)}</option>`).join('');
+ els.barber.innerHTML=`<option value="">${t.any}</option>`+avail.map(b=>`<option value="${esc(b.id)}">${esc(b.name)} · ${esc(b.status)}</option>`).join('');
  if([...els.service.options].some(o=>o.value===svc))els.service.value=svc;
  if([...els.barber.options].some(o=>o.value===bar))els.barber.value=bar;
  els.serviceCards.innerHTML=salon.services.map(s=>`<button type="button" class="choice${els.service.value===s.id?' sel':''}" data-svc="${esc(s.id)}" aria-pressed="${els.service.value===s.id}"><b>${esc(s.name)}</b><span>${s.minutes} ${t.min} · </span><span class="price">${s.price} kr</span></button>`).join('');
  const stLabel=b=>b.status==='free'?`<span class="st-free">● ${t.freeNow}</span>`:b.status==='busy'?`<span class="st-busy">● ${t.busy}</span>`:`<span class="st-break">● ${t.breakL}</span>`;
  els.barberCards.innerHTML=`<button type="button" class="choice${els.barber.value===''?' sel':''}" data-bar="" aria-pressed="${els.barber.value===''}"><b>${t.any}</b><span>${t.anySub}</span></button>`+
-  salon.barbers.map(b=>`<button type="button" class="choice${els.barber.value===b.id?' sel':''}" data-bar="${esc(b.id)}" aria-pressed="${els.barber.value===b.id}"><b>${esc(b.name)}</b>${stLabel(b)}</button>`).join('');
+  avail.map(b=>`<button type="button" class="choice${els.barber.value===b.id?' sel':''}" data-bar="${esc(b.id)}" aria-pressed="${els.barber.value===b.id}"><b>${esc(b.name)}</b>${stLabel(b)}</button>`).join('');
  bindCards(els.serviceCards,'svc',id=>{els.service.value=id;render();});
  bindCards(els.barberCards,'bar',id=>{els.barber.value=id;render();});}
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;localStorage.setItem('lang',lang);render();});

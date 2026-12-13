@@ -1,6 +1,6 @@
-import test from 'node:test'; import assert from 'node:assert/strict'; import {readFileSync} from 'node:fs';
+import test from 'node:test'; import assert from 'node:assert/strict'; import {readFileSync,existsSync} from 'node:fs';
 import {MockAdapter,seed,todayKey,dayKeyOf,availableSlots,barberShift,crmList,customersCsv,
- tvDisplay,walletPassPreview,createPaymentAdapter,SupabaseAdapter} from '../packages/shared/src/core.js';
+ tvDisplay,barberAvailability,chairCounts,waitEstimate,walletPassPreview,createPaymentAdapter,SupabaseAdapter} from '../packages/shared/src/core.js';
 const fresh=()=>{const m=new Map();return new MockAdapter({getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)});};
 const salon=a=>a.db.salons[0];
 
@@ -98,3 +98,48 @@ test('Supabase contract: new RPC names, fail-closed without session',async()=>{
  assert.ok(calls.some(u=>u.includes('get_available_slots'))&&calls.some(u=>u.includes('get_tv_display')));
  assert.throws(()=>sb.crm('s1',''),/FORBIDDEN/);
  assert.throws(()=>sb.createGiftCard('staff','s1',{amountKr:100}),/FORBIDDEN/);});
+
+test('regression: Kall inn seats Mina — customer availability busy + counts, survives reload',()=>{
+ const m=new Map();const store={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)};
+ const a=new MockAdapter(store);
+ const before=chairCounts(salon(a),a.db.queue);
+ assert.equal(before.free,2);assert.equal(before.busy,1);assert.equal(before.waiting,2);
+ const r=a.operate('staff','callnext',{barberId:'omar'});
+ assert.equal(r.name,'Mina');assert.equal(r.status,'called');
+ // same state the customer page derives from, incl. after reload from storage
+ for(const db of [a,new MockAdapter(store)]){
+  const omar=barberAvailability(salon(db),db.db.queue).find(b=>b.id==='omar');
+  assert.equal(omar.status,'busy','Omar not Ledig nå after Kall inn');
+  assert.equal(omar.current,'Mina');
+  const c=chairCounts(salon(db),db.db.queue);
+  assert.equal(c.free,1);assert.equal(c.busy,2);assert.equal(c.waiting,1,'Lars still waiting');
+ }
+ // legacy stale state: barber.status free but called entry seated -> still busy
+ const legacy=JSON.parse(JSON.stringify(a.db));
+ legacy.salons[0].barbers.find(b=>b.id==='omar').status='free';
+ assert.equal(barberAvailability(legacy.salons[0],legacy.queue).find(b=>b.id==='omar').status,'busy');
+ assert.equal(chairCounts(legacy.salons[0],legacy.queue).free,1);
+ // no double-call / steal while Mina seated; start transitions her, finish frees Omar
+ assert.throws(()=>a.operate('staff','callnext',{barberId:'omar'}),/ENTRY_ALREADY_CALLED|BARBER_NOT_FREE/);
+ a.operate('staff','start',{barberId:'omar'});
+ assert.equal(a.db.queue.find(q=>q.name==='Mina').status,'in_service');
+ assert.equal(chairCounts(salon(a),a.db.queue).busy,2);
+ a.operate('staff','finish',{barberId:'omar'});
+ assert.equal(barberAvailability(salon(a),a.db.queue).find(b=>b.id==='omar').status,'free');
+ // noshow of a called customer frees the chair again
+ const a2=fresh();const mina=a2.operate('staff','callnext',{barberId:'omar'});
+ a2.operate('staff','noshow',{entryId:mina.id});
+ assert.equal(barberAvailability(salon(a2),a2.db.queue).find(b=>b.id==='omar').status,'free');
+ assert.equal(chairCounts(salon(a2),a2.db.queue).free,2);});
+
+test('regression: admin TV link target exists in packaged demo',()=>{
+ const adminJs=readFileSync(new URL('../apps/admin/www/app.js',import.meta.url),'utf8');
+ const adminHtml=readFileSync(new URL('../apps/admin/www/index.html',import.meta.url),'utf8');
+ const custJs=readFileSync(new URL('../apps/customer/www/app.js',import.meta.url),'utf8');
+ assert.ok(!adminJs.includes('../customer/tv.html')&&!adminHtml.includes('../customer/tv.html'),'stale tv path gone');
+ assert.ok(adminJs.includes("'../tv/tv.html'"),'demo-context tv path');
+ // ../tv/tv.html resolved from demo admin/ must exist in the packaged demo
+ assert.ok(existsSync(new URL('../demo-site/tv/tv.html',import.meta.url)),'demo tv/tv.html exists');
+ assert.ok(existsSync(new URL('../demo-site/tv/tv.js',import.meta.url)),'demo tv/tv.js exists');
+ assert.ok(existsSync(new URL('../apps/customer/www/tv.html',import.meta.url)),'app tv source exists');
+ assert.ok(custJs.includes('barberAvailability')&&custJs.includes('chairCounts'),'customer derives availability incl called/seated');});
