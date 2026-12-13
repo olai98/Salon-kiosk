@@ -28,3 +28,9 @@ Base: Supabase Auth + PostgREST/RPC/Realtime. All authenticated calls send the u
 
 ## Errors
 Use stable codes: `SALON_NOT_FOUND`, `SALON_CLOSED`, `SUBSCRIPTION_INACTIVE`, `DUPLICATE_ACTIVE_BOOKING`, `TERMS_REQUIRED`, `ENTRY_NOT_WAITING`, `WRONG_BARBER`, `FORBIDDEN`, `NO_ELIGIBLE_CUSTOMER`, `ENTRY_ALREADY_CALLED`, `BARBER_NOT_FREE`, `BARBER_NOT_FOUND`, `SERVICE_NOT_FOUND`, `PHONE_INVALID`, `DUPLICATE_ACTIVE_BOOKING`. Localize in app (Norwegian/English/Arabic); never expose SQL errors to customers.
+
+## Next level (migration 202612130002)
+- `salon_is_open(opening_hours, timezone)` — hours `{"mon":["09:00","18:00"],"sun":null}`, `{}` = always open (legacy), close<=open = overnight. `join_queue` raises `SALON_CLOSED`.
+- `invite_salon_member(salon_id,email,role,name)` — company_admin or salon_owner only; roles staff/salon_owner; one open invite per email; token returned once, hash stored, 7-day expiry. Email sending is the provider's job later.
+- `salon_analytics(salon_id)` — company_admin/salon_owner: visits, waiting_now, no_shows/no_show_rate, cancelled, avg_wait_minutes, revenue_kr, loyalty_opt_ins, by_barber[].
+- Client mirrors in core.js: `salonOpenState`, `computeAnalytics`, `MockAdapter.onboard/invite/revokeMember/ticket/analytics`, `pollTicket` (backoff, stops on terminal status), `ticketStatus` (position/ahead/wait).

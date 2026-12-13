@@ -16,6 +16,17 @@
  <p class="lead">Opprett og tilpass ubegrenset antall salonger: navn, farger, fonter, tjenester, frisører og QR-lenke.</p>
  <div class="stats" id="stats"></div>
 </section>
+<section class="card mt" id="wizardCard">
+ <div class="section-head"><h2>Ny salong på 2 minutter</h2><span class="pill">Onboarding</span></div>
+ <div class="steps" id="wzSteps"></div>
+ <div id="wzBody"></div>
+ <p class="err" id="wzMsg" role="alert"></p>
+</section>
+<section class="card mt">
+ <div class="section-head"><h2>Analyse</h2><span class="pill" id="anSalon"></span></div>
+ <div class="stats" id="anStats"></div>
+ <div class="bars" id="anBars"></div>
+</section>
 <div class="layout mt">
  <div>
   <section class="card">
@@ -32,6 +43,17 @@
     <p>Kunden skanner QR-koden og sjekker inn direkte. Koden genereres lokalt.</p>
    </div>
   </section>
+  <section class="card">
+   <div class="section-head"><h2>Team og invitasjoner</h2><span class="pill" id="teamCount"></span></div>
+   <div id="team"></div>
+   <div class="form-grid">
+    <div><label class="flabel" for="invName">Navn</label><input id="invName" autocomplete="off"></div>
+    <div><label class="flabel" for="invEmail">E-post</label><input id="invEmail" type="email" autocomplete="off" dir="ltr"></div>
+    <div><label class="flabel" for="invRole">Rolle</label><select id="invRole"><option value="staff">Ansatt (staff)</option><option value="salon_owner">Eier (salon_owner)</option></select></div>
+   </div>
+   <button type="button" class="btn btn-block" id="inviteBtn">Send invitasjon</button>
+   <p class="err" id="invMsg" role="alert"></p>
+  </section>
   <section class="card"><h2>Audit log</h2><div id="audit"></div></section>
  </div>
  <section class="card">
@@ -46,6 +68,12 @@
    <div><label class="flabel" for="bg">Bakgrunn</label><input id="bg" type="color"></div>
    <div><label class="flabel" for="font">Font</label><select id="font"><option>Inter</option><option>Playfair Display</option><option>Noto Sans Arabic</option></select></div>
    <div><label class="flabel" for="radius">Hjørneradius</label><input id="radius" type="range" min="0" max="32"></div>
+  </div>
+  <div class="form-grid">
+   <div><label class="flabel" for="timezone">Tidssone</label><select id="timezone"><option>Europe/Oslo</option><option>Europe/Stockholm</option><option>Europe/Copenhagen</option><option>UTC</option></select></div>
+   <div><label class="flabel" for="openTime">Åpner (man–fre)</label><input id="openTime" type="time" value="09:00"></div>
+   <div><label class="flabel" for="closeTime">Stenger (man–fre)</label><input id="closeTime" type="time" value="18:00"></div>
+   <div><label class="flabel" for="satTime">Lørdag</label><input id="satTime" placeholder="10:00-16:00 eller stengt" dir="ltr"></div>
   </div>
   <label class="flabel" for="services">Tjenester (navn|minutter|pris per linje)</label><textarea id="services" rows="4"></textarea>
   <label class="flabel" for="barbers">Frisører (ett navn per linje)</label><textarea id="barbers" rows="4"></textarea>

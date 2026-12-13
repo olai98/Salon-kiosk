@@ -32,3 +32,4 @@
   string + remote-notification background mode added; `cap sync ios` passes).
   Cannot compile/sign here: no macOS/Xcode/CocoaPods — needs Mac or CI macOS
   runner + Apple Developer account (Olai, later; company registration is last).
+- Next level: tests/next-level.test.mjs (hours/timezone/overnight, closed join, onboarding slug/checklist, invites, analytics, ticket polling); SQL salon_is_open asserts in scripts/test-sql-pglite.mjs. UI flow tests pre-seed all-day hours for clock independence.

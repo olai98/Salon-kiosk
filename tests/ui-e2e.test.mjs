@@ -51,6 +51,10 @@ function makeDom(app,storage,search=''){
   btn:(sel,pred)=>document.querySelectorAll(sel).find(pred)};
 }
 const mem=()=>{const m=new Map();return{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v))};};
+// Deterministic clock independence: pre-seed demo salon open all day for UI flow tests.
+const openMem=()=>{const st=mem();const db=new core.MockAdapter(st);
+ const all={};['mon','tue','wed','thu','fri','sat','sun'].forEach(d=>all[d]=['00:00','23:59']);
+ db.db.salons.forEach(s=>s.hours=all);db.save();return st;};
 
 test('static smoke: CSP allows bundled scripts, no inline script/style, assets exist',()=>{
  for(const app of APPS){const h=html(app);
@@ -82,7 +86,7 @@ test('serves all three UIs over local HTTP',async()=>{
 });
 
 test('customer -> staff -> admin flow on shared demo storage',()=>{
- const storage=mem();
+ const storage=openMem();
  // Customer: validation, language/RTL + selection preserved, named-barber booking
  let c=makeDom('customer',storage);
  assert.equal(c.els.salonName.textContent,'Elite Frisør');
@@ -162,7 +166,7 @@ test('customer -> staff -> admin flow on shared demo storage',()=>{
 });
 
 test('customer cancel own booking frees the phone',()=>{
- const storage=mem();const c=makeDom('customer',storage);
+ const storage=openMem();const c=makeDom('customer',storage);
  c.els.name.value='Kari';c.els.phone.value='90000001';c.els.terms.checked=true;
  c.els.book.click();assert.match(c.els.ticket.innerHTML,/A-08/);
  c.document.getElementById('cx').click();
