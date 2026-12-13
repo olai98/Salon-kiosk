@@ -1,4 +1,4 @@
-import{MockAdapter,MockStorageAdapter,esc,cleanText,qrSvg,validateImage,normalizeHours,walletPassPreview}from'./core.js';
+import{MockAdapter,MockStorageAdapter,esc,cleanText,qrSvg,validateImage,normalizeHours,walletPassPreview,safeLink}from'./core.js';
 const $=id=>document.getElementById(id);
 const els={};['list','salonCount','stats','preview','newSalon','name','slug','city','primary','bg','font','radius','subscription','services','barbers','logoFile','logoPrev','heroFile','heroPrev','save','msg','link','qr','audit','timezone','hoursGrid','crmSearch','crmList','crmCount','crmExport','giftList','giftCount','giftAmount','giftRecipient','giftCreate','giftMsg','depEnabled','depAmount','depProvider','depCancel','depNoShow','linkGoogle','linkInsta','shiftBarber','shiftDay','shiftStart','shiftEnd','shiftOff','shiftSave','shiftMsg','shiftList','revStats','revList','tvLink','googleReviews','googleMaps','googleCalendar','linkMaps','saveTheme','msgLook'].forEach(id=>els[id]=$(id));
 const store=new MockStorageAdapter(localStorage);const db=new MockAdapter(localStorage);let cur=db.db.salons[0];
@@ -31,7 +31,7 @@ function saveSalon(){try{
      const o=document.getElementById('h-'+d+'-open'),c=document.getElementById('h-'+d+'-close');
      h[d]=(o&&c&&o.value&&c.value)?[o.value,c.value]:(o||c?null:(cur.hours?.[d]||null));}return h;})(),
    depositPolicy:{enabled:els.depEnabled.checked,amountKr:Math.max(0,+els.depAmount.value||0),provider:els.depProvider.value,cancelHours:Math.max(0,+els.depCancel.value||0),noShowFeeKr:Math.max(0,+els.depNoShow.value||0)},
-   links:{google:els.linkGoogle.value.trim(),instagram:els.linkInsta.value.trim(),maps:els.linkMaps.value.trim(),googleReviews:els.googleReviews.checked,googleMaps:els.googleMaps.checked,googleCalendar:els.googleCalendar.checked},
+   links:{google:safeLink(els.linkGoogle.value),instagram:safeLink(els.linkInsta.value),maps:safeLink(els.linkMaps.value),googleReviews:els.googleReviews.checked,googleMaps:els.googleMaps.checked,googleCalendar:els.googleCalendar.checked},
    services:svc,barbers:bar});
   cur=db.db.salons.find(x=>x.id===cur.id)||cur;render();for(const m of[els.msg,els.msgLook]){m.textContent='Lagret ✓';m.className='msg-ok';}}
  catch(e){for(const m of[els.msg,els.msgLook]){m.textContent=ERR[e.message]||e.message;m.className='err';}}}

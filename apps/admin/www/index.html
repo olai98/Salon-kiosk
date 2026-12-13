@@ -8,13 +8,13 @@
 <header class="topbar">
  <div class="brand"><div class="logo" aria-hidden="true">A</div>
  <div><b>AgderTK</b><span>Salon Kiosk</span></div></div>
- <span class="pill"><span class="dot" aria-hidden="true"></span>Admin</span>
+ <span class="pill"><span class="dot" aria-hidden="true"></span>AgderTK · Admin</span>
 </header>
 <nav class="tabs" aria-label="Admin">
- <button type="button" id="tabToday" class="active">I dag</button>
- <button type="button" id="tabSalons">Salonger</button>
- <button type="button" id="tabSalon">Salong</button>
- <button type="button" id="tabLook">Utseende</button>
+ <button type="button" id="tabToday" class="active">I dag · Salong</button>
+ <button type="button" id="tabSalons">Salonger · AgderTK</button>
+ <button type="button" id="tabSalon">Salong · Eier</button>
+ <button type="button" id="tabLook">Utseende · AgderTK</button>
  <button type="button" id="tabMore">Mer</button>
 </nav>
 
@@ -29,7 +29,7 @@
 
 <div id="panelSalons" hidden>
  <section class="card">
-  <div class="section-head"><h2>Salonger</h2><span class="pill" id="salonCount"></span></div>
+  <div class="section-head"><h2>Salonger</h2><span class="role-pill">🏢 AgderTK</span><span class="pill" id="salonCount"></span></div>
   <div id="list"></div>
   <button type="button" class="btn btn-block" id="newSalon">+ Ny salong</button>
  </section>
@@ -44,7 +44,7 @@
 
 <div id="panelSalon" hidden>
  <section class="card">
-  <h2>Salong</h2>
+  <div class="section-head"><h2>Salong</h2><span class="role-pill">👑 Salongeier</span></div>
   <div class="form-grid">
    <div><label class="flabel" for="name">Navn</label><input id="name"></div>
    <div><label class="flabel" for="slug">Slug</label><input id="slug"></div>
@@ -87,7 +87,7 @@
 <div id="panelLook" hidden>
  <div class="layout">
   <section class="card">
-   <h2>Utseende</h2>
+   <div class="section-head"><h2>Utseende</h2><span class="role-pill">🏢 AgderTK</span></div>
    <div class="form-grid">
     <div><label class="flabel" for="primary">Farge</label><input id="primary" type="color"></div>
     <div><label class="flabel" for="bg">Bakgrunn</label><input id="bg" type="color"></div>
@@ -109,13 +109,13 @@
   </section>
  </div>
  <section class="card mt">
-  <h2>Google</h2>
+  <div class="section-head"><h2>Google</h2><span class="role-pill">👑 Salongeier</span></div>
   <div class="switch-row"><div><b>⭐ Vurderinger</b><span>Google-profil</span></div><input type="checkbox" id="googleReviews" aria-label="Google vurderinger"></div>
   <div class="switch-row"><div><b>📍 Maps</b><span>Vis på kart</span></div><input type="checkbox" id="googleMaps" aria-label="Google Maps"></div>
   <div class="switch-row"><div><b>🗓 Kalender</b><span>Synk timer</span></div><input type="checkbox" id="googleCalendar" aria-label="Google Kalender"></div>
-  <label class="flabel" for="linkGoogle">Google-lenke</label><input id="linkGoogle" type="url" dir="ltr" placeholder="www.…">
-  <label class="flabel" for="linkMaps">Maps-lenke</label><input id="linkMaps" type="url" dir="ltr" placeholder="www.…">
-  <label class="flabel" for="linkInsta">Instagram</label><input id="linkInsta" type="url" dir="ltr" placeholder="www.…">
+  <label class="flabel" for="linkGoogle">⭐ Google vurderinger-lenke</label><input id="linkGoogle" type="url" dir="ltr" placeholder="www.…">
+  <label class="flabel" for="linkMaps">📍 Google Maps-lenke</label><input id="linkMaps" type="url" dir="ltr" placeholder="www.…">
+  <label class="flabel" for="linkInsta">📷 Instagram-lenke</label><input id="linkInsta" type="url" dir="ltr" placeholder="www.…">
  </section>
 </div>
 

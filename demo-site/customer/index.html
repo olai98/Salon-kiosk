@@ -13,16 +13,17 @@
  </div>
 </header>
 <p class="status-line" id="status" aria-live="polite"></p>
-<section class="card">
+<section class="card" id="flowCard">
+ <div class="step-head"><button type="button" class="back-btn" id="backBtn" hidden>←</button><div class="dots" id="dots" aria-hidden="true"></div><span></span></div>
  <div class="mode-toggle" id="modeToggle" role="group" aria-label="Nå eller bestill tid"></div>
- <div id="apptBox" hidden><div class="label" id="lDate"></div><select id="apptDate"></select><div class="slots" id="slotGrid"></div><p class="muted" id="depositNote"></p></div>
- <div class="label" id="lBarber"></div>
+ <div id="stepTime" hidden><div id="apptBox" hidden><div class="label" id="lDate"></div><select id="apptDate"></select><div class="slots" id="slotGrid"></div><p class="muted" id="depositNote"></p></div>
+ </div><div id="stepBarber" hidden><div class="label" id="lBarber"></div>
  <div class="choices" id="barberCards" role="group" aria-labelledby="lBarber"></div>
  <select id="barber" class="sr-select" aria-hidden="true" tabindex="-1"></select>
- <div class="label" id="lService"></div>
+ </div><div id="stepService" hidden><div class="label" id="lService"></div>
  <div class="choices" id="serviceCards" role="group" aria-labelledby="lService"></div>
  <select id="service" class="sr-select" aria-hidden="true" tabindex="-1"></select>
- <div class="label" id="detailsLabel"></div>
+ </div><div id="stepDetails" hidden><div class="label" id="detailsLabel"></div>
  <div class="inputs">
   <input id="name" maxlength="60" autocomplete="name">
   <input id="phone" maxlength="24" autocomplete="tel" inputmode="tel" dir="ltr">
@@ -30,10 +31,11 @@
  <div class="box"><label class="check"><input type="checkbox" id="terms"><span id="termsText"></span></label></div>
  <div class="box opt"><label class="check"><input type="checkbox" id="loyalty"><span id="loyaltyText"></span></label></div>
  <p class="err" id="err" role="alert"></p>
- <button type="button" class="btn btn-block" id="book"></button>
+ <button type="button" class="btn btn-block" id="book"></button></div>
+ <button type="button" class="btn btn-block" id="nextBtn" hidden></button>
 </section>
 <section class="ticket" id="ticket" hidden></section>
-<details class="gift card">
+<details class="gift card" id="giftBox" hidden>
  <summary id="giftTitle">🎁 Gavekort</summary>
  <p class="muted" id="giftLead"></p>
  <div class="row"><input id="giftCode" class="flex1" dir="ltr" autocomplete="off"><button type="button" class="btn btn2" id="giftCheck"></button></div>

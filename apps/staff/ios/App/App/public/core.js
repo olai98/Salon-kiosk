@@ -179,6 +179,8 @@ export function salonOpenState(salon,now=new Date()){const hours=normalizeHours(
   return{open,closesAt,opensAt,timezone,day};}
 export const slugify=s=>String(s||'').toLowerCase().replace(/[æå]/g,'a').replace(/ø/g,'o')
   .normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,50);
+export function safeLink(v){let u=String(v||'').trim();if(!u)return'';if(!/^https?:\/\//i.test(u))u='https://'+u;try{const x=new URL(u);return x.protocol==='https:'?x.href:'';}catch{return'';}}
+export function buildIcs(salon,appt){const escI=v=>String(v||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');const svc=(salon.services||[]).find(x=>x.id===appt.serviceId);const mins=svc?.minutes||30;const start=new Date(appt.date+'T'+appt.time+':00');const end=new Date(start.getTime()+mins*60000);const f=d=>d.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//AgderTK//Salon Kiosk//NB','BEGIN:VEVENT','UID:'+(appt.id||appt.code)+'@salonkiosk','DTSTAMP:'+f(new Date()),'DTSTART:'+f(start),'DTEND:'+f(end),'SUMMARY:'+escI(salon.name+' — '+(svc?.name||'Time')),'LOCATION:'+escI([salon.name,salon.city].filter(Boolean).join(', ')),'DESCRIPTION:'+escI('Kode '+(appt.code||'')),'END:VEVENT','END:VCALENDAR'].join('\r\n');}
 export const validEmail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e||''));
 export function onboardingChecklist(salon,db){const members=(db?.members||[]).filter(m=>m.salonId===salon.id);
   return[{key:'services',done:salon.services.length>0},{key:'barbers',done:salon.barbers.length>0},
