@@ -15,7 +15,7 @@ bookings. Do not enter real customer data.
 
 Each app folder contains `index.html`, `app.css`, `app.js`, `core.js`
 (copied from `production/apps/<app>/www/` by `scripts/package-demo.mjs`,
-with an explicit demo banner injected into the copy).
+customer/TV copies stay clean; staff/admin copies get a small demo pill).
 
 ## Run
 Serve this folder over HTTP(S) (ES modules do not load from `file://` in most

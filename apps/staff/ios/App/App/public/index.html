@@ -2,42 +2,41 @@
 <html lang="nb" dir="ltr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'">
-<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0b0e14">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#f4f7fa">
 <title>Salon Kiosk Staff — AgderTK AS</title><link rel="stylesheet" href="app.css"></head>
 <body><main class="app">
 <header class="topbar">
  <div class="brand"><div class="logo" aria-hidden="true">✂</div>
- <div><b>Salon Kiosk <span class="gold">Staff</span></b><span>AgderTK AS · Personal</span></div></div>
- <span class="pill"><span class="dot" aria-hidden="true"></span>Live kø</span>
+ <div><b id="salonName">Salon Kiosk</b><span>Ansatt</span></div></div>
+ <span class="pill"><span class="dot" aria-hidden="true"></span>Live</span>
 </header>
-<section class="hero">
- <div class="eyebrow">Personal · Stoler og kø</div>
- <h1 id="salonName"></h1>
- <p class="lead">Styr stolene, kall inn neste kunde, og se tydelig hvem som venter på en bestemt frisør.</p>
- <div class="stats" id="stats" aria-live="polite"></div>
-</section>
+<div class="stats stats-3" id="stats" aria-live="polite"></div>
 <div class="grid mt" id="chairs"></div>
-<section class="card mt">
+<nav class="tabs mt" aria-label="Ansatt">
+ <button type="button" id="tabQueue" class="active">Kø</button>
+ <button type="button" id="tabCalendar">Timer</button>
+ <button type="button" id="tabCrm">Kunder</button>
+ <button type="button" id="tabWalkin">Walk-in</button>
+</nav>
+<section class="card" id="panelQueue">
  <div class="section-head"><h2>Kø</h2><span class="pill" id="queueCount"></span></div>
  <div id="queue"></div>
 </section>
-<section class="card mt">
- <div class="section-head"><h2>Dagens kalender</h2><span class="pill" id="calCount"></span></div>
- <p class="muted">Bestilte timer i dag. Sjekk inn kunden når hen ankommer — timen blir til køplass hos valgt frisør.</p>
+<section class="card" id="panelCalendar" hidden>
+ <div class="section-head"><h2>Timer i dag</h2><span class="pill" id="calCount"></span></div>
  <div id="calendar"></div>
 </section>
-<section class="card mt">
- <div class="section-head"><h2>Kunder (CRM)</h2><span class="pill" id="crmCount"></span></div>
+<section class="card" id="panelCrm" hidden>
+ <div class="section-head"><h2>Kunder</h2><span class="pill" id="crmCount"></span></div>
  <input id="crmSearch" type="search" placeholder="Søk navn eller telefon" autocomplete="off">
  <div id="crmList"></div>
 </section>
-<section class="card mt">
+<section class="card" id="panelWalkin" hidden>
  <h2>Walk-in</h2>
- <p class="muted">Legg til en kunde som møter opp uten QR-innsjekking.</p>
  <div class="row"><input id="wname" placeholder="Navn" class="flex1" maxlength="60" autocomplete="off">
  <button type="button" class="btn" id="add">Legg til</button></div>
- <p class="err" id="msg" role="alert"></p>
 </section>
+<p class="err" id="msg" role="alert"></p>
 <footer>Salon Kiosk Staff · AgderTK AS</footer>
 </main>
 <script type="module" src="app.js"></script></body></html>

@@ -2,134 +2,154 @@
 <html lang="nb" dir="ltr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'">
-<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0b0e14">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#f4f7fa">
 <title>Salon Kiosk Admin — AgderTK AS</title><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="../demo.css"></head>
-<body><div class="demo-banner" role="note"><strong>DEMO MODE</strong> — Admin — AgderTK AS. Mock data only, stored in this browser (localStorage). No backend, no SMS, no real bookings. <a href="../index.html">← All demo views</a></div><main class="app">
+<body><div class="demo-banner" role="note">Demo · <a href="../index.html">← Alle visninger</a></div><main class="app">
 <header class="topbar">
  <div class="brand"><div class="logo" aria-hidden="true">A</div>
- <div><b>AgderTK AS · <span class="gold">Admin</span></b><span>Salon Kiosk · Selskapspanel</span></div></div>
- <span class="pill"><span class="dot" aria-hidden="true"></span>Company only</span>
+ <div><b>AgderTK</b><span>Salon Kiosk</span></div></div>
+ <span class="pill"><span class="dot" aria-hidden="true"></span>Admin</span>
 </header>
-<section class="hero">
- <div class="eyebrow">AgderTK AS · Administrasjon</div>
- <h1>Salonger, <em>tilpasset hver kunde</em></h1>
- <p class="lead">Opprett og tilpass ubegrenset antall salonger: navn, farger, fonter, tjenester, frisører og QR-lenke.</p>
+<nav class="tabs" aria-label="Admin">
+ <button type="button" id="tabToday" class="active">I dag</button>
+ <button type="button" id="tabSalons">Salonger</button>
+ <button type="button" id="tabSalon">Salong</button>
+ <button type="button" id="tabLook">Utseende</button>
+ <button type="button" id="tabMore">Mer</button>
+</nav>
+
+<div id="panelToday">
  <div class="stats" id="stats"></div>
-</section>
-<section class="card mt" id="wizardCard">
- <div class="section-head"><h2>Ny salong på 2 minutter</h2><span class="pill">Onboarding</span></div>
- <div class="steps" id="wzSteps"></div>
- <div id="wzBody"></div>
- <p class="err" id="wzMsg" role="alert"></p>
-</section>
-<section class="card mt">
- <div class="section-head"><h2>Analyse</h2><span class="pill" id="anSalon"></span></div>
- <div class="stats" id="anStats"></div>
- <div class="bars" id="anBars"></div>
-</section>
-<div class="layout mt">
- <div>
-  <section class="card">
-   <div class="section-head"><h2>Salonger</h2><span class="pill" id="salonCount"></span></div>
-   <div id="list"></div>
-   <button type="button" class="btn btn-block" id="newSalon">+ Ny salong</button>
-  </section>
-  <section class="card">
-   <h2>Forhåndsvisning og QR</h2>
-   <div class="preview" id="preview"></div>
-   <div class="qr-wrap">
-    <div class="qr-box" id="qr" role="img" aria-label="QR-kode (generert lokalt)"></div>
-    <code id="link"></code>
-    <p>Kunden skanner QR-koden og sjekker inn direkte. Koden genereres lokalt.</p>
-   </div>
-  </section>
-  <section class="card">
-   <div class="section-head"><h2>Team og invitasjoner</h2><span class="pill" id="teamCount"></span></div>
-   <div id="team"></div>
-   <div class="form-grid">
-    <div><label class="flabel" for="invName">Navn</label><input id="invName" autocomplete="off"></div>
-    <div><label class="flabel" for="invEmail">E-post</label><input id="invEmail" type="email" autocomplete="off" dir="ltr"></div>
-    <div><label class="flabel" for="invRole">Rolle</label><select id="invRole"><option value="staff">Ansatt (staff)</option><option value="salon_owner">Eier (salon_owner)</option></select></div>
-   </div>
-   <button type="button" class="btn btn-block" id="inviteBtn">Send invitasjon</button>
-   <p class="err" id="invMsg" role="alert"></p>
-  </section>
-  <section class="card">
-   <div class="section-head"><h2>Kunder (CRM)</h2><span class="pill" id="crmCount"></span></div>
-   <input id="crmSearch" type="search" placeholder="Søk navn eller telefon" autocomplete="off">
-   <div id="crmList"></div>
-   <button type="button" class="btn btn2 btn-block" id="crmExport">Eksporter CSV</button>
-  </section>
-  <section class="card">
-   <div class="section-head"><h2>Gavekort</h2><span class="pill" id="giftCount"></span></div>
-   <div id="giftList"></div>
-   <div class="form-grid">
-    <div><label class="flabel" for="giftAmount">Beløp (kr)</label><input id="giftAmount" type="number" min="50" max="10000" value="500"></div>
-    <div><label class="flabel" for="giftRecipient">Til (navn)</label><input id="giftRecipient" autocomplete="off"></div>
-   </div>
-   <button type="button" class="btn btn-block" id="giftCreate">Lag gavekort</button>
-   <p class="err" id="giftMsg" role="alert"></p>
-  </section>
-  <section class="card">
-   <h2>Depositum og ikke-møtt</h2>
-   <p class="muted">Vipps/Stripe kobles server-side senere — ingen nøkler i appen. Demo belaster ingenting.</p>
-   <div class="box"><label class="check"><input type="checkbox" id="depEnabled"><span>Krev depositum ved timebestilling</span></label></div>
-   <div class="form-grid">
-    <div><label class="flabel" for="depAmount">Depositum (kr)</label><input id="depAmount" type="number" min="0" value="100"></div>
-    <div><label class="flabel" for="depProvider">Betaling</label><select id="depProvider"><option value="vipps">Vipps</option><option value="stripe">Stripe</option></select></div>
-    <div><label class="flabel" for="depCancel">Gratis avbestilling (timer før)</label><input id="depCancel" type="number" min="0" value="4"></div>
-    <div><label class="flabel" for="depNoShow">Gebyr ikke møtt (kr)</label><input id="depNoShow" type="number" min="0" value="0"></div>
-   </div>
-   <h2 class="mt">Bestillingslenker</h2>
-   <label class="flabel" for="linkGoogle">Google-profil (bestilling + vurderinger)</label><input id="linkGoogle" type="url" dir="ltr" placeholder="www.…">
-   <label class="flabel" for="linkInsta">Instagram</label><input id="linkInsta" type="url" dir="ltr" placeholder="www.…">
-   <p class="muted">Lim inn lenkene i Google-/Instagram-profilen. Vurderingsforespørsel sendes likt til alle etter fullført klipp.</p>
-  </section>
-  <section class="card">
-   <h2>Vakter</h2>
-   <p class="muted">Vakten styrer hvilke timer kunden kan bestille hos frisøren.</p>
-   <div class="form-grid">
-    <div><label class="flabel" for="shiftBarber">Frisør</label><select id="shiftBarber"></select></div>
-    <div><label class="flabel" for="shiftDay">Ukedag</label><select id="shiftDay"><option value="mon">Mandag</option><option value="tue">Tirsdag</option><option value="wed">Onsdag</option><option value="thu">Torsdag</option><option value="fri">Fredag</option><option value="sat">Lørdag</option><option value="sun">Søndag</option></select></div>
-    <div><label class="flabel" for="shiftStart">Fra</label><input id="shiftStart" type="time" value="09:00"></div>
-    <div><label class="flabel" for="shiftEnd">Til</label><input id="shiftEnd" type="time" value="18:00"></div>
-   </div>
-   <div class="box"><label class="check"><input type="checkbox" id="shiftOff"><span>Fridag</span></label></div>
-   <button type="button" class="btn btn-block" id="shiftSave">Lagre vakt</button>
-   <p class="err" id="shiftMsg" role="alert"></p>
-   <div id="shiftList"></div>
-  </section>
-  <section class="card">
-   <div class="section-head"><h2>Vurderinger</h2><span class="pill" id="revStats"></span></div>
-   <div id="revList"></div>
-   <p class="muted">TV-skjerm til venterommet: <a id="tvLink" href="../tv/tv.html" target="_blank" rel="noopener">../tv/tv.html</a></p>
-  </section>
-  <section class="card"><h2>Audit log</h2><div id="audit"></div></section>
- </div>
+ <section class="card mt">
+  <div class="section-head"><h2>I dag</h2><span class="pill" id="anSalon"></span></div>
+  <div class="stats" id="anStats"></div>
+  <div class="bars" id="anBars"></div>
+ </section>
+</div>
+
+<div id="panelSalons" hidden>
  <section class="card">
-  <h2>Rediger salong</h2>
-  <p class="muted">Endringer lagres på salongen og brukes i kunde- og personalvisningen.</p>
+  <div class="section-head"><h2>Salonger</h2><span class="pill" id="salonCount"></span></div>
+  <div id="list"></div>
+  <button type="button" class="btn btn-block" id="newSalon">+ Ny salong</button>
+ </section>
+ <section class="card mt" id="wizardCard">
+  <div class="section-head"><h2>Ny salong</h2><span class="pill">2 min</span></div>
+  <div class="steps" id="wzSteps"></div>
+  <div id="wzBody"></div>
+  <p class="err" id="wzMsg" role="alert"></p>
+ </section>
+ <section class="card mt"><h2>Logg</h2><div id="audit"></div></section>
+</div>
+
+<div id="panelSalon" hidden>
+ <section class="card">
+  <h2>Salong</h2>
   <div class="form-grid">
    <div><label class="flabel" for="name">Navn</label><input id="name"></div>
-   <div><label class="flabel" for="slug">Slug (QR-lenke)</label><input id="slug"></div>
+   <div><label class="flabel" for="slug">Slug</label><input id="slug"></div>
    <div><label class="flabel" for="city">By</label><input id="city"></div>
    <div><label class="flabel" for="subscription">Abonnement</label><select id="subscription"><option>trialing</option><option>active</option><option>past_due</option><option>suspended</option><option>cancelled</option></select></div>
-   <div><label class="flabel" for="primary">Hovedfarge</label><input id="primary" type="color"></div>
-   <div><label class="flabel" for="bg">Bakgrunn</label><input id="bg" type="color"></div>
-   <div><label class="flabel" for="font">Font</label><select id="font"><option>Inter</option><option>Playfair Display</option><option>Noto Sans Arabic</option></select></div>
-   <div><label class="flabel" for="radius">Hjørneradius</label><input id="radius" type="range" min="0" max="32"></div>
-  </div>
-  <div class="form-grid">
    <div><label class="flabel" for="timezone">Tidssone</label><select id="timezone"><option>Europe/Oslo</option><option>Europe/Stockholm</option><option>Europe/Copenhagen</option><option>UTC</option></select></div>
-   
   </div>
-  <div class="label">Åpningstider per ukedag (tom = stengt)</div><div class="hours-grid" id="hoursGrid"></div>
-  <label class="flabel" for="services">Tjenester (navn|minutter|pris per linje)</label><textarea id="services" rows="4"></textarea>
-  <label class="flabel" for="barbers">Frisører (ett navn per linje)</label><textarea id="barbers" rows="4"></textarea>
-  <label class="flabel" for="logoFile">Logo (PNG/JPG/WebP, maks 2 MB)</label><input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp"><img id="logoPrev" alt="Logo" class="logo-prev" hidden>
-  <label class="flabel" for="heroFile">Hero-bilde (PNG/JPG/WebP, maks 5 MB)</label><input id="heroFile" type="file" accept="image/png,image/jpeg,image/webp"><img id="heroPrev" alt="Hero" class="hero-prev" hidden>
-  <button type="button" class="btn btn-block" id="save">Lagre salong</button>
+  <div class="label">Åpningstider</div><div class="hours-grid" id="hoursGrid"></div>
+  <label class="flabel" for="services">Tjenester · navn|minutter|pris</label><textarea id="services" rows="4"></textarea>
+  <label class="flabel" for="barbers">Frisører · ett navn per linje</label><textarea id="barbers" rows="4"></textarea>
+  <button type="button" class="btn btn-block" id="save">Lagre</button>
   <p class="err" id="msg" role="alert"></p>
+ </section>
+ <section class="card mt">
+  <div class="section-head"><h2>Team</h2><span class="pill" id="teamCount"></span></div>
+  <div id="team"></div>
+  <div class="form-grid">
+   <div><label class="flabel" for="invName">Navn</label><input id="invName" autocomplete="off"></div>
+   <div><label class="flabel" for="invEmail">E-post</label><input id="invEmail" type="email" autocomplete="off" dir="ltr"></div>
+   <div><label class="flabel" for="invRole">Rolle</label><select id="invRole"><option value="staff">Ansatt</option><option value="salon_owner">Eier</option></select></div>
+  </div>
+  <button type="button" class="btn btn-block" id="inviteBtn">Inviter</button>
+  <p class="err" id="invMsg" role="alert"></p>
+ </section>
+ <section class="card mt">
+  <h2>Vakter</h2>
+  <div class="form-grid">
+   <div><label class="flabel" for="shiftBarber">Frisør</label><select id="shiftBarber"></select></div>
+   <div><label class="flabel" for="shiftDay">Dag</label><select id="shiftDay"><option value="mon">Mandag</option><option value="tue">Tirsdag</option><option value="wed">Onsdag</option><option value="thu">Torsdag</option><option value="fri">Fredag</option><option value="sat">Lørdag</option><option value="sun">Søndag</option></select></div>
+   <div><label class="flabel" for="shiftStart">Fra</label><input id="shiftStart" type="time" value="09:00"></div>
+   <div><label class="flabel" for="shiftEnd">Til</label><input id="shiftEnd" type="time" value="18:00"></div>
+  </div>
+  <div class="box"><label class="check"><input type="checkbox" id="shiftOff"><span>Fridag</span></label></div>
+  <button type="button" class="btn btn-block" id="shiftSave">Lagre vakt</button>
+  <p class="err" id="shiftMsg" role="alert"></p>
+  <div id="shiftList"></div>
+ </section>
+</div>
+
+<div id="panelLook" hidden>
+ <div class="layout">
+  <section class="card">
+   <h2>Utseende</h2>
+   <div class="form-grid">
+    <div><label class="flabel" for="primary">Farge</label><input id="primary" type="color"></div>
+    <div><label class="flabel" for="bg">Bakgrunn</label><input id="bg" type="color"></div>
+    <div><label class="flabel" for="font">Font</label><select id="font"><option>Inter</option><option>System</option><option>Noto Sans Arabic</option></select></div>
+    <div><label class="flabel" for="radius">Hjørner</label><input id="radius" type="range" min="0" max="32"></div>
+   </div>
+   <label class="flabel" for="logoFile">Logo</label><input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp"><img id="logoPrev" alt="Logo" class="logo-prev" hidden>
+   <label class="flabel" for="heroFile">Bilde</label><input id="heroFile" type="file" accept="image/png,image/jpeg,image/webp"><img id="heroPrev" alt="Bilde" class="hero-prev" hidden>
+   <button type="button" class="btn btn-block" id="saveTheme">Lagre utseende</button>
+   <p class="err" id="msgLook" role="alert"></p>
+  </section>
+  <section class="card">
+   <h2>Kundevisning</h2>
+   <div class="preview" id="preview"></div>
+   <div class="qr-wrap">
+    <div class="qr-box" id="qr" role="img" aria-label="QR-kode"></div>
+    <code id="link"></code>
+   </div>
+  </section>
+ </div>
+ <section class="card mt">
+  <h2>Google</h2>
+  <div class="switch-row"><div><b>⭐ Vurderinger</b><span>Google-profil</span></div><input type="checkbox" id="googleReviews" aria-label="Google vurderinger"></div>
+  <div class="switch-row"><div><b>📍 Maps</b><span>Vis på kart</span></div><input type="checkbox" id="googleMaps" aria-label="Google Maps"></div>
+  <div class="switch-row"><div><b>🗓 Kalender</b><span>Synk timer</span></div><input type="checkbox" id="googleCalendar" aria-label="Google Kalender"></div>
+  <label class="flabel" for="linkGoogle">Google-lenke</label><input id="linkGoogle" type="url" dir="ltr" placeholder="www.…">
+  <label class="flabel" for="linkMaps">Maps-lenke</label><input id="linkMaps" type="url" dir="ltr" placeholder="www.…">
+  <label class="flabel" for="linkInsta">Instagram</label><input id="linkInsta" type="url" dir="ltr" placeholder="www.…">
+ </section>
+</div>
+
+<div id="panelMore" hidden>
+ <section class="card">
+  <div class="section-head"><h2>Kunder</h2><span class="pill" id="crmCount"></span></div>
+  <input id="crmSearch" type="search" placeholder="Søk navn eller telefon" autocomplete="off">
+  <div id="crmList"></div>
+  <button type="button" class="btn btn2 btn-block" id="crmExport">CSV</button>
+ </section>
+ <section class="card mt">
+  <div class="section-head"><h2>Gavekort</h2><span class="pill" id="giftCount"></span></div>
+  <div id="giftList"></div>
+  <div class="form-grid">
+   <div><label class="flabel" for="giftAmount">Beløp (kr)</label><input id="giftAmount" type="number" min="50" max="10000" value="500"></div>
+   <div><label class="flabel" for="giftRecipient">Til</label><input id="giftRecipient" autocomplete="off"></div>
+  </div>
+  <button type="button" class="btn btn-block" id="giftCreate">Lag gavekort</button>
+  <p class="err" id="giftMsg" role="alert"></p>
+ </section>
+ <section class="card mt">
+  <h2>Depositum</h2>
+  <div class="box"><label class="check"><input type="checkbox" id="depEnabled"><span>Krev depositum</span></label></div>
+  <div class="form-grid">
+   <div><label class="flabel" for="depAmount">Depositum (kr)</label><input id="depAmount" type="number" min="0" value="100"></div>
+   <div><label class="flabel" for="depProvider">Betaling</label><select id="depProvider"><option value="vipps">Vipps</option><option value="stripe">Stripe</option></select></div>
+   <div><label class="flabel" for="depCancel">Gratis avbestilling (timer)</label><input id="depCancel" type="number" min="0" value="4"></div>
+   <div><label class="flabel" for="depNoShow">Ikke møtt (kr)</label><input id="depNoShow" type="number" min="0" value="0"></div>
+  </div>
+ </section>
+ <section class="card mt">
+  <div class="section-head"><h2>Vurderinger</h2><span class="pill" id="revStats"></span></div>
+  <div id="revList"></div>
+  <p class="muted">TV: <a id="tvLink" href="../tv/tv.html" target="_blank" rel="noopener">../tv/tv.html</a></p>
  </section>
 </div>
 <footer>Salon Kiosk Admin · AgderTK AS</footer>

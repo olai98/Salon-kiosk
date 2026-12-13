@@ -86,7 +86,7 @@ test('browser defects: per-weekday hours incl Sunday, propagation, overflow, the
  assert.ok(custJs.includes("addEventListener('storage'")&&adminJs.includes("addEventListener('storage'"),'shared-state propagation');
  assert.ok(custJs.includes('tomorrow')||custJs.includes('i morgen'),'next-open names the day');
  assert.ok(css.includes('overflow-x:clip')&&css.includes('.hero{overflow:hidden'),'no decorative overflow scroll');
- assert.ok(css.includes('scroll-margin-top')&&css.includes('color-scheme:dark'),'sticky header + dark inputs');
+ assert.ok(css.includes('scroll-margin-top')&&css.includes('color-scheme:light'),'sticky header + light inputs');
  assert.ok(css.includes('input[type=time]')&&css.includes('input[type=file]'),'themed time/file inputs');
  const s=seed().salons[0];assert.deepEqual(s.hours.sun,['10:00','16:00'],'demo open Sunday');});
 
@@ -143,3 +143,27 @@ test('regression: admin TV link target exists in packaged demo',()=>{
  assert.ok(existsSync(new URL('../demo-site/tv/tv.js',import.meta.url)),'demo tv/tv.js exists');
  assert.ok(existsSync(new URL('../apps/customer/www/tv.html',import.meta.url)),'app tv source exists');
  assert.ok(custJs.includes('barberAvailability')&&custJs.includes('chairCounts'),'customer derives availability incl called/seated');});
+
+test('white glass redesign: no dark/gold, minimal customer, tabbed staff/admin, Google toggles',()=>{
+ const css=readFileSync(new URL('../apps/customer/www/app.css',import.meta.url),'utf8');
+ const cust=readFileSync(new URL('../apps/customer/www/index.html',import.meta.url),'utf8');
+ const custJs=readFileSync(new URL('../apps/customer/www/app.js',import.meta.url),'utf8');
+ const staff=readFileSync(new URL('../apps/staff/www/index.html',import.meta.url),'utf8');
+ const admin=readFileSync(new URL('../apps/admin/www/index.html',import.meta.url),'utf8');
+ const demoCust=readFileSync(new URL('../demo-site/customer/index.html',import.meta.url),'utf8');
+ const demoTv=readFileSync(new URL('../demo-site/tv/tv.html',import.meta.url),'utf8');
+ assert.ok(css.includes('--accent:#075ec9')&&css.includes('backdrop-filter:blur'),'white glass + one accent');
+ assert.ok(!/gold|#d4af37|color-scheme:dark/i.test(css),'dark/gold theme removed');
+ for(const app of['staff','admin'])
+  assert.equal(readFileSync(new URL(`../apps/${app}/www/app.css`,import.meta.url),'utf8'),css,app+' css parity');
+ assert.ok(!cust.includes('class="hero"')&&!cust.includes('id="stats"')&&!cust.includes('class="lead"'),'no hero/stats wall/paragraph');
+ assert.ok(custJs.includes("now:'Nå'")&&custJs.includes("appt:'Bestill tid'"),'two huge mode buttons');
+ assert.ok(custJs.includes('barber-face'),'barber circles with status dot');
+ assert.ok(!demoCust.includes('DEMO MODE')&&!demoCust.includes('demo-banner'),'no demo banner on customer');
+ assert.ok(!demoTv.includes('demo-banner'),'no demo banner on TV');
+ assert.ok(staff.includes('id="tabQueue"')&&staff.includes('id="panelCrm"'),'staff tabbed');
+ for(const id of['tabToday','tabSalons','tabSalon','tabLook','tabMore','googleReviews','googleMaps','googleCalendar','linkMaps'])
+  assert.ok(admin.includes(`id="${id}"`),'admin '+id);
+ const s=seed().salons[0];
+ assert.equal(s.primary,'#075ec9');assert.equal(s.bg,'#f4f7fa');
+ assert.equal(s.links.googleReviews,false);});
