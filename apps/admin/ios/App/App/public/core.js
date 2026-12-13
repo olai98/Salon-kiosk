@@ -9,7 +9,10 @@ export const validSlug=s=>/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s||'')&&(s.length>=3&&
 export const cleanText=(s,max=120)=>String(s||'').trim().slice(0,max);
 export function validateJoin(x){const e=[];if(!cleanText(x.name,60))e.push('NAME_REQUIRED');if(!validPhone(x.phone))e.push('PHONE_INVALID');if(!x.serviceId)e.push('SERVICE_REQUIRED');if(x.terms!==true)e.push('TERMS_REQUIRED');return e;} // loyalty never required
 export class RateLimiter{constructor(limit=5,windowMs=60000){this.limit=limit;this.windowMs=windowMs;this.hits=new Map();}allow(key,now=Date.now()){const a=(this.hits.get(key)||[]).filter(t=>now-t<this.windowMs);if(a.length>=this.limit){this.hits.set(key,a);return false;}a.push(now);this.hits.set(key,a);return true;}}
-export const todayKey=(plus=0)=>{const d=new Date(Date.now()+plus*86400000);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+export const dateKeyOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+// Calendar arithmetic (not +86400000ms) so DST never shifts the date.
+export const todayKey=(plus=0,now=new Date())=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+plus);return dateKeyOf(d);};
+export const dateKeyPlus=(dateStr,plus=0)=>{const d=new Date(dateStr+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+plus);return d.toISOString().slice(0,10);};
 export const seed=()=>({salons:[{id:'s1',slug:'elite-frisor',name:'Elite Frisør',city:'Kristiansand',primary:'#075ec9',bg:'#f4f7fa',font:'Inter',radius:18,loyaltyAfter:3,subscription:'active',timezone:'Europe/Oslo',hours:{mon:['09:00','18:00'],tue:['09:00','18:00'],wed:['09:00','18:00'],thu:['09:00','20:00'],fri:['09:00','18:00'],sat:['10:00','16:00'],sun:['10:00','16:00']},services:[{id:'cut',name:'Hårklipp',minutes:30,price:450},{id:'beard',name:'Skjegg',minutes:20,price:300},{id:'both',name:'Klipp + skjegg',minutes:45,price:650}],depositPolicy:{enabled:false,amountKr:100,provider:'vipps',cancelHours:4,noShowFeeKr:0},links:{google:'',instagram:'',maps:'',googleReviews:false,googleMaps:false,googleCalendar:false},barbers:[{id:'omar',name:'Omar',status:'free',shifts:{mon:['09:00','18:00'],tue:['09:00','18:00'],wed:['09:00','18:00'],thu:['09:00','20:00'],fri:['09:00','18:00'],sat:['10:00','16:00'],sun:['10:00','16:00']}},{id:'adam',name:'Adam',status:'busy',busyUntil:Date.now()+12*60000,current:'Walk-in',shifts:{mon:['09:00','17:00'],tue:['09:00','17:00'],wed:null,thu:['09:00','20:00'],fri:['09:00','17:00'],sat:null,sun:null}},{id:'yusuf',name:'Yusuf',status:'free',shifts:{mon:['10:00','18:00'],tue:['10:00','18:00'],wed:['10:00','18:00'],thu:['10:00','20:00'],fri:['10:00','18:00'],sat:['10:00','16:00'],sun:['10:00','16:00']}}]}],queue:[{id:'q1',salonId:'s1',code:'A-06',name:'Lars',serviceId:'cut',barberId:null,status:'waiting',loyalty:true,createdAt:Date.now()-600000},{id:'h1',salonId:'s1',code:'A-01',name:'Per',serviceId:'cut',barberId:'omar',assignedBarberId:'omar',status:'completed',loyalty:true,createdAt:Date.now()-5400000,startedAt:Date.now()-4800000,completedAt:Date.now()-3000000},
 {id:'h2',salonId:'s1',code:'A-02',name:'Sara',serviceId:'both',barberId:null,assignedBarberId:'yusuf',status:'completed',loyalty:true,createdAt:Date.now()-4200000,startedAt:Date.now()-3600000,completedAt:Date.now()-900000},
 {id:'h3',salonId:'s1',code:'A-03',name:'Jonas',serviceId:'beard',barberId:'adam',status:'no_show',loyalty:false,createdAt:Date.now()-3600000,noShowAt:Date.now()-2400000},
@@ -147,10 +150,20 @@ export class MockAdapter{
 }
 // Effective chair availability: a called/in-service customer seated with a barber
 // makes that barber busy even if barber.status is stale (legacy/pre-fix state).
-export function barberAvailability(salon,queue=[]){const seated=new Map();for(const q of queue||[]){if(q.salonId===salon.id&&['called','in_service'].includes(q.status)&&q.assignedBarberId)seated.set(q.assignedBarberId,q);}
- return salon.barbers.map(b=>{const e=seated.get(b.id);return{...b,status:e?'busy':b.status,current:e?e.name:(b.current||null),currentEntryId:e?e.id:(b.currentEntryId||null),seatedEntry:e||null};});}
-export function chairCounts(salon,queue=[]){const bs=barberAvailability(salon,queue);return{free:bs.filter(b=>b.status==='free').length,busy:bs.filter(b=>b.status==='busy').length,break:bs.filter(b=>b.status==='break').length,waiting:(queue||[]).filter(q=>q.salonId===salon.id&&q.status==='waiting').length};}
-export function waitEstimate(salon,queue,barberId){const waiting=queue.filter(q=>q.salonId===salon.id&&q.status==='waiting'&&(!barberId||!q.barberId||q.barberId===barberId));const mins=waiting.reduce((a,q)=>a+(salon.services.find(s=>s.id===q.serviceId)?.minutes||30),0);const bs=barberAvailability(salon,queue);const free=bs.filter(b=>b.status==='free'&&(!barberId||b.id===barberId)).length;const base=free?0:10;const est=base+Math.round(mins/Math.max(1,bs.filter(b=>b.status!=='break').length));return{min:est,max:est+5};}
+// Shift-aware: day-off / shift not started / shift ended => 'off', never
+// Ledig/Opptatt. A seated or actively-serving barber stays busy regardless.
+export function barberAvailability(salon,queue=[],now=new Date()){const seated=new Map();for(const q of queue||[]){if(q.salonId===salon.id&&['called','in_service'].includes(q.status)&&q.assignedBarberId)seated.set(q.assignedBarberId,q);}
+ const{day,minutes}=salonLocalNow(salon,now);
+ return salon.barbers.map(b=>{const e=seated.get(b.id);const sh=barberShift(salon,b,day);
+  let status=e?'busy':b.status,offReason=null;
+  if(!e){ // off-shift wins over stale busy/free; seated customer wins over all
+   if(!sh){status='off';offReason='dayoff';}
+   else if(minutes<hhmm(sh[0])){status='off';offReason='before';}
+   else if(hhmm(sh[1])>hhmm(sh[0])&&minutes>=hhmm(sh[1])){status='off';offReason='after';}}
+  return{...b,status,offReason,shift:sh||null,shiftStart:sh?sh[0]:null,shiftEnd:sh?sh[1]:null,
+   current:e?e.name:(b.current||null),currentEntryId:e?e.id:(b.currentEntryId||null),seatedEntry:e||null};});}
+export function chairCounts(salon,queue=[],now=new Date()){const bs=barberAvailability(salon,queue,now);return{free:bs.filter(b=>b.status==='free').length,busy:bs.filter(b=>b.status==='busy').length,break:bs.filter(b=>b.status==='break').length,off:bs.filter(b=>b.status==='off').length,waiting:(queue||[]).filter(q=>q.salonId===salon.id&&q.status==='waiting').length};}
+export function waitEstimate(salon,queue,barberId,now=new Date()){const waiting=queue.filter(q=>q.salonId===salon.id&&q.status==='waiting'&&(!barberId||!q.barberId||q.barberId===barberId));const mins=waiting.reduce((a,q)=>a+(salon.services.find(s=>s.id===q.serviceId)?.minutes||30),0);const bs=barberAvailability(salon,queue,now);const free=bs.filter(b=>b.status==='free'&&(!barberId||b.id===barberId)).length;const base=free?0:10;const est=base+Math.round(mins/Math.max(1,bs.filter(b=>!['break','off'].includes(b.status)).length));return{min:est,max:est+5};}
 
 
 // ---------- Opening hours + salon timezone ----------
@@ -215,7 +228,7 @@ export function ticketStatus(salon,queue,entry){const ahead=queue.filter(x=>x.sa
   const w=salon?waitEstimate(salon,queue,entry.barberId):{min:0,max:0};
   return{code:entry.code,status:entry.status,position:entry.status==='waiting'?ahead+1:null,
     ahead:entry.status==='waiting'?ahead:0,waitMin:w.min,waitMax:w.max,
-    barberId:entry.barberId||null,assignedBarberId:entry.assignedBarberId||null};}
+    barberId:entry.barberId||null,assignedBarberId:entry.assignedBarberId||null,serviceId:entry.serviceId||null};}
 export function pollTicket(fetchStatus,{intervalMs=5000,onUpdate,onError,maxBackoffMs=60000}={}){
   let stopped=false,timer=null,delay=intervalMs;
   const tick=async()=>{if(stopped)return;
@@ -519,4 +532,4 @@ function qrPenalty(g){const n=g.length;let s=0;
 export function qrSvg(text,{margin=4,scale=8,dark='#111827',light='#ffffff'}={}){
  const m=qrMatrix(text),n=m.length,size=(n+margin*2)*scale;let d='';
  m.forEach((row,y)=>row.forEach((c,x)=>{if(c)d+=`M${(x+margin)*scale} ${(y+margin)*scale}h${scale}v${scale}h-${scale}z`;}));
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="QR"><rect width="${size}" height="${size}" fill="${light}"/><path d="${d}" fill="${dark}"/></svg>`;}
+ return `<svg class="qr-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="QR"><rect width="${size}" height="${size}" fill="${light}"/><path d="${d}" fill="${dark}"/></svg>`;}

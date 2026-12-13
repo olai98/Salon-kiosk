@@ -41,7 +41,7 @@ test('live ticket status + polling stops at terminal',async()=>{
  let calls=0;const seen=[];
  const p=pollTicket(async()=>{calls++;return{status:calls<2?'waiting':'completed'};},
   {intervalMs:5,onUpdate:s=>seen.push(s.status)});
- await new Promise(r=>setTimeout(r,60));p.stop();
+ for(let i=0;i<200&&seen.length<2;i++)await new Promise(r=>setTimeout(r,10));p.stop();
  assert.deepEqual(seen,['waiting','completed']);});
 test('normalizeHours defaults + invalid',()=>{
  assert.deepEqual(normalizeHours(null).sun,null);

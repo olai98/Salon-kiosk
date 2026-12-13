@@ -54,7 +54,7 @@ const mem=()=>{const m=new Map();return{getItem:k=>m.get(k)??null,setItem:(k,v)=
 // Deterministic clock independence: pre-seed demo salon open all day for UI flow tests.
 const openMem=()=>{const st=mem();const db=new core.MockAdapter(st);
  const all={};['mon','tue','wed','thu','fri','sat','sun'].forEach(d=>all[d]=['00:00','23:59']);
- db.db.salons.forEach(s=>s.hours=all);db.save();return st;};
+ db.db.salons.forEach(s=>{s.hours=all;s.barbers.forEach(b=>b.shifts={...all});});db.save();return st;};
 
 test('static smoke: CSP allows bundled scripts, no inline script/style, assets exist',()=>{
  for(const app of APPS){const h=html(app);
