@@ -1,0 +1,12 @@
+# App Store metadata draft — staff (ar) — DRAFT, not submitted
+- Name (<=30): Salon Kiosk Staff
+- Subtitle (<=30): الدور والكراسي للصالون
+- Promotional text (<=170): للصالونات المشتركة: عرض الدور ومن ينتظر أي حلاق، استدعاء التالي، بدء وإنهاء القص، الاستراحات والزبائن دون حجز.
+- Description: للصالونات المشتركة: عرض الدور ومن ينتظر أي حلاق، استدعاء التالي، بدء وإنهاء القص، الاستراحات والزبائن دون حجز.
+- Keywords (<=100): صالون,حلاقة,دور,حجز,كرسي
+- Category: Business (primary), Productivity (secondary)
+- Age rating: 4+ (expected; confirm in App Store Connect)
+- Support URL: TBD after domain (registration LAST)
+- Privacy URL: TBD after domain (registration LAST)
+- Review notes: Subscribed-salon staff app; reviewer salon account with seeded queue to be provided at submission. Customers use QR web check-in, no account needed.
+- Privacy labels draft: Contact info (name/phone of queue customers, app functionality), Identifiers (user ID, device push token), Usage data (queue operations). No tracking, no ads. Confirm against final backend before submission.

@@ -1,0 +1,12 @@
+# App Store metadata draft — staff (nb) — DRAFT, not submitted
+- Name (<=30): Salon Kiosk Staff
+- Subtitle (<=30): Kø og stoler for salongen
+- Promotional text (<=170): For salonger med abonnement: se køen, hvem som venter på hvilken frisør, kall inn neste, start og avslutt klipp, pause og walk-in.
+- Description: For salonger med abonnement: se køen, hvem som venter på hvilken frisør, kall inn neste, start og avslutt klipp, pause og walk-in.
+- Keywords (<=100): frisør,salong,kø,barber,booking,stol
+- Category: Business (primary), Productivity (secondary)
+- Age rating: 4+ (expected; confirm in App Store Connect)
+- Support URL: TBD after domain (registration LAST)
+- Privacy URL: TBD after domain (registration LAST)
+- Review notes: Subscribed-salon staff app; reviewer salon account with seeded queue to be provided at submission. Customers use QR web check-in, no account needed.
+- Privacy labels draft: Contact info (name/phone of queue customers, app functionality), Identifiers (user ID, device push token), Usage data (queue operations). No tracking, no ads. Confirm against final backend before submission.

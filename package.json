@@ -1,0 +1,21 @@
+{
+  "name": "salon-kiosk-production",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit -p packages/shared/tsconfig.json",
+    "validate:json": "node scripts/validate-json.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "scan:secrets": "node scripts/scan-secrets.mjs",
+    "check:security": "node scripts/check-security.mjs",
+    "check": "node scripts/validate-json.mjs && node scripts/scan-secrets.mjs && node scripts/check-security.mjs && node --test tests/*.test.mjs && node scripts/test-sql-pglite.mjs",
+    "test:sql": "node scripts/test-sql-pglite.mjs",
+    "package:demo": "node scripts/package-demo.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3"
+  }
+}

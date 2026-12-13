@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="nb" dir="ltr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0b0e14">
+<title>Salon Kiosk Admin — AgderTK AS</title><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="../demo.css"></head>
+<body><div class="demo-banner" role="note"><strong>DEMO MODE</strong> — Admin — AgderTK AS. Mock data only, stored in this browser (localStorage). No backend, no SMS, no real bookings. <a href="../index.html">← All demo views</a></div><main class="app">
+<header class="topbar">
+ <div class="brand"><div class="logo" aria-hidden="true">A</div>
+ <div><b>AgderTK AS · <span class="gold">Admin</span></b><span>Salon Kiosk · Selskapspanel</span></div></div>
+ <span class="pill"><span class="dot" aria-hidden="true"></span>Company only</span>
+</header>
+<section class="hero">
+ <div class="eyebrow">AgderTK AS · Administrasjon</div>
+ <h1>Salonger, <em>tilpasset hver kunde</em></h1>
+ <p class="lead">Opprett og tilpass ubegrenset antall salonger: navn, farger, fonter, tjenester, frisører og QR-lenke.</p>
+ <div class="stats" id="stats"></div>
+</section>
+<div class="layout mt">
+ <div>
+  <section class="card">
+   <div class="section-head"><h2>Salonger</h2><span class="pill" id="salonCount"></span></div>
+   <div id="list"></div>
+   <button type="button" class="btn btn-block" id="newSalon">+ Ny salong</button>
+  </section>
+  <section class="card">
+   <h2>Forhåndsvisning og QR</h2>
+   <div class="preview" id="preview"></div>
+   <div class="qr-wrap">
+    <div class="qr-box" id="qr" role="img" aria-label="QR-kode (generert lokalt)"></div>
+    <code id="link"></code>
+    <p>Kunden skanner QR-koden og sjekker inn direkte. Koden genereres lokalt.</p>
+   </div>
+  </section>
+  <section class="card"><h2>Audit log</h2><div id="audit"></div></section>
+ </div>
+ <section class="card">
+  <h2>Rediger salong</h2>
+  <p class="muted">Endringer lagres på salongen og brukes i kunde- og personalvisningen.</p>
+  <div class="form-grid">
+   <div><label class="flabel" for="name">Navn</label><input id="name"></div>
+   <div><label class="flabel" for="slug">Slug (QR-lenke)</label><input id="slug"></div>
+   <div><label class="flabel" for="city">By</label><input id="city"></div>
+   <div><label class="flabel" for="subscription">Abonnement</label><select id="subscription"><option>trialing</option><option>active</option><option>past_due</option><option>suspended</option><option>cancelled</option></select></div>
+   <div><label class="flabel" for="primary">Hovedfarge</label><input id="primary" type="color"></div>
+   <div><label class="flabel" for="bg">Bakgrunn</label><input id="bg" type="color"></div>
+   <div><label class="flabel" for="font">Font</label><select id="font"><option>Inter</option><option>Playfair Display</option><option>Noto Sans Arabic</option></select></div>
+   <div><label class="flabel" for="radius">Hjørneradius</label><input id="radius" type="range" min="0" max="32"></div>
+  </div>
+  <label class="flabel" for="services">Tjenester (navn|minutter|pris per linje)</label><textarea id="services" rows="4"></textarea>
+  <label class="flabel" for="barbers">Frisører (ett navn per linje)</label><textarea id="barbers" rows="4"></textarea>
+  <label class="flabel" for="logoFile">Logo (PNG/JPG/WebP, maks 2 MB)</label><input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp"><img id="logoPrev" alt="Logo" class="logo-prev" hidden>
+  <label class="flabel" for="heroFile">Hero-bilde (PNG/JPG/WebP, maks 5 MB)</label><input id="heroFile" type="file" accept="image/png,image/jpeg,image/webp"><img id="heroPrev" alt="Hero" class="hero-prev" hidden>
+  <button type="button" class="btn btn-block" id="save">Lagre salong</button>
+  <p class="err" id="msg" role="alert"></p>
+ </section>
+</div>
+<footer>Salon Kiosk Admin · AgderTK AS</footer>
+</main>
+<script type="module" src="app.js"></script></body></html>

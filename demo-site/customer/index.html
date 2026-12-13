@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="nb" dir="ltr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0b0e14">
+<title>Elite Frisør — Sjekk inn</title><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="../demo.css"></head>
+<body><div class="demo-banner" role="note"><strong>DEMO MODE</strong> — Customer — QR check-in. Mock data only, stored in this browser (localStorage). No backend, no SMS, no real bookings. <a href="../index.html">← All demo views</a></div><main class="app app-narrow">
+<header class="topbar">
+ <div class="brand"><div class="logo" id="logoLetter" aria-hidden="true">E</div>
+ <div><b id="salonName">Elite Frisør</b><span id="openText"></span></div></div>
+ <div class="langs" role="group" aria-label="Language / Språk / اللغة">
+  <button type="button" data-lang="nb">Norsk</button><button type="button" data-lang="en">English</button><button type="button" data-lang="ar">العربية</button>
+ </div>
+</header>
+<div class="layout">
+ <section class="hero">
+  <div class="eyebrow" id="eyebrow"></div>
+  <h1 id="title"></h1>
+  <p class="lead" id="lead"></p>
+  <div class="stats" id="stats" aria-live="polite"></div>
+  <p class="muted" id="status"></p>
+  <div class="wait"><span id="waitLabel"></span><b id="waitValue"></b></div>
+ </section>
+ <section class="card">
+  <h2 id="formTitle"></h2>
+  <div class="label" id="lService"></div>
+  <div class="choices" id="serviceCards" role="group" aria-labelledby="lService"></div>
+  <select id="service" class="sr-select" aria-hidden="true" tabindex="-1"></select>
+  <div class="label" id="lBarber"></div>
+  <div class="choices" id="barberCards" role="group" aria-labelledby="lBarber"></div>
+  <select id="barber" class="sr-select" aria-hidden="true" tabindex="-1"></select>
+  <div class="label" id="detailsLabel"></div>
+  <div class="inputs">
+   <input id="name" maxlength="60" autocomplete="name">
+   <input id="phone" maxlength="24" autocomplete="tel" inputmode="tel" dir="ltr">
+  </div>
+  <div class="box"><label class="check"><input type="checkbox" id="terms"><span id="termsText"></span></label></div>
+  <div class="box opt"><label class="check"><input type="checkbox" id="loyalty"><span id="loyaltyText"></span></label></div>
+  <p class="err" id="err" role="alert"></p>
+  <button type="button" class="btn btn-block" id="book"></button>
+ </section>
+</div>
+<section class="ticket" id="ticket" hidden></section>
+<footer id="foot"></footer>
+</main>
+<script type="module" src="app.js"></script></body></html>

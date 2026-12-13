@@ -1,0 +1,12 @@
+# App Store metadata draft — admin (en) — DRAFT, not submitted
+- Name (<=30): Salon Kiosk Admin
+- Subtitle (<=30): AgderTK AS staff only
+- Promotional text (<=170): Manage salons, branding, services, barbers and subscriptions for Salon Kiosk. For invited AgderTK AS staff accounts only.
+- Description: Manage salons, branding, services, barbers and subscriptions for Salon Kiosk. For invited AgderTK AS staff accounts only.
+- Keywords (<=100): salon,barber,queue,admin,booking,kiosk
+- Category: Business (primary), Productivity (secondary)
+- Age rating: 4+ (expected; confirm in App Store Connect)
+- Support URL: TBD after domain (registration LAST)
+- Privacy URL: TBD after domain (registration LAST)
+- Review notes: Company-only app; reviewer account to be provided at submission. No public sign-up.
+- Privacy labels draft: Contact info (name/phone of queue customers, app functionality), Identifiers (user ID, device push token), Usage data (queue operations). No tracking, no ads. Confirm against final backend before submission.
